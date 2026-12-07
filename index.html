@@ -1,0 +1,2607 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Simulado POO — Unidades 1 a 4</title>
+  <style>
+    /* =========================================================
+       DESIGN TOKENS & TEMAS (CLARO / ESCURO)
+       ========================================================= */
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --primary-border: #93c5fd;
+
+      --success: #059669;
+      --success-soft: #ecfdf5;
+      --success-border: #6ee7b7;
+
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --danger-border: #fca5a5;
+
+      --warning: #b45309;
+      --warning-soft: #fffbeb;
+      --warning-border: #fcd34d;
+
+      --code-bg: #0f172a;
+      --code-text: #e2e8f0;
+
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 18px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-alt: #1e293b;
+      --border: #1f2937;
+      --border-strong: #334155;
+      --text: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+
+      --primary: #3b82f6;
+      --primary-hover: #60a5fa;
+      --primary-soft: rgba(59, 130, 246, 0.16);
+      --primary-border: #3b82f6;
+
+      --success: #10b981;
+      --success-soft: rgba(16, 185, 129, 0.14);
+      --success-border: #059669;
+
+      --danger: #f87171;
+      --danger-soft: rgba(239, 68, 68, 0.14);
+      --danger-border: #dc2626;
+
+      --warning: #fbbf24;
+      --warning-soft: rgba(245, 158, 11, 0.14);
+      --warning-border: #d97706;
+
+      --code-bg: #020617;
+      --code-text: #e2e8f0;
+
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.45);
+    }
+
+    /* =========================================================
+       RESET & BASE
+       ========================================================= */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 16px;
+      line-height: 1.55;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 760px;
+      margin: 0 auto;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* =========================================================
+       BOTÕES & ELEMENTOS COMUNS
+       ========================================================= */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 48px;
+      padding: 12px 18px;
+      border-radius: var(--radius-md);
+      font-size: 0.98rem;
+      font-weight: 600;
+      transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+      user-select: none;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: #ffffff;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background-color: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background-color: var(--surface-alt);
+    }
+
+    .btn-success {
+      background-color: var(--success);
+      color: #ffffff;
+    }
+
+    .btn-danger-soft {
+      background-color: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid var(--danger-border);
+    }
+
+    .btn-icon {
+      width: 44px;
+      height: 44px;
+      min-height: 44px;
+      padding: 0;
+      border-radius: var(--radius-sm);
+      background-color: var(--surface-alt);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+    }
+
+    .card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      background-color: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid var(--primary-border);
+    }
+
+    .badge-success {
+      background-color: var(--success-soft);
+      color: var(--success);
+      border-color: var(--success-border);
+    }
+
+    .badge-danger {
+      background-color: var(--danger-soft);
+      color: var(--danger);
+      border-color: var(--danger-border);
+    }
+
+    .badge-warning {
+      background-color: var(--warning-soft);
+      color: var(--warning);
+      border-color: var(--warning-border);
+    }
+
+    .badge-neutral {
+      background-color: var(--surface-alt);
+      color: var(--text-secondary);
+      border-color: var(--border-strong);
+    }
+
+    /* =========================================================
+       TELA INICIAL (HOME)
+       ========================================================= */
+    .home-view {
+      padding: 20px 16px calc(28px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .home-topbar {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .home-title {
+      margin: 0;
+      font-size: 1.5rem;
+      line-height: 1.25;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .home-subtitle {
+      margin: 6px 0 0;
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+      font-weight: 500;
+    }
+
+    .section-label {
+      margin: 0 0 12px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .chips-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .chip {
+      min-height: 44px;
+      padding: 10px 14px;
+      border-radius: 999px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      background-color: var(--surface-alt);
+      color: var(--text-secondary);
+      border: 1.5px solid var(--border-strong);
+      transition: all 0.15s ease;
+    }
+
+    .chip.active {
+      background-color: var(--primary-soft);
+      color: var(--primary);
+      border-color: var(--primary);
+      box-shadow: 0 0 0 1px var(--primary) inset;
+    }
+
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .switch-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .switch-row:first-of-type {
+      padding-top: 0;
+    }
+
+    .switch-info strong {
+      display: block;
+      font-size: 0.96rem;
+      font-weight: 600;
+    }
+
+    .switch-info span {
+      display: block;
+      font-size: 0.83rem;
+      color: var(--text-muted);
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 50px;
+      height: 28px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      inset: 0;
+      background-color: var(--border-strong);
+      border-radius: 999px;
+      transition: 0.2s;
+      cursor: pointer;
+    }
+
+    .slider::before {
+      content: "";
+      position: absolute;
+      height: 22px;
+      width: 22px;
+      left: 3px;
+      bottom: 3px;
+      background-color: #ffffff;
+      border-radius: 50%;
+      transition: 0.2s;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+    }
+
+    .switch input:checked + .slider {
+      background-color: var(--primary);
+    }
+
+    .switch input:checked + .slider::before {
+      transform: translateX(22px);
+    }
+
+    .last-attempt-card {
+      background-color: var(--surface-alt);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .last-attempt-meta {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+
+    .last-attempt-meta strong {
+      display: block;
+      color: var(--text);
+      font-size: 0.95rem;
+      margin-bottom: 2px;
+    }
+
+    .last-attempt-score {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--primary);
+      white-space: nowrap;
+    }
+
+    .start-btn {
+      width: 100%;
+      min-height: 54px;
+      font-size: 1.05rem;
+      border-radius: var(--radius-md);
+    }
+
+    /* =========================================================
+       TELA DO QUESTIONÁRIO (QUIZ)
+       ========================================================= */
+    .quiz-view {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    .quiz-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background-color: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px 10px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .quiz-header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .quiz-progress-text {
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    .quiz-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-map {
+      min-height: 38px;
+      padding: 6px 12px;
+      font-size: 0.85rem;
+      border-radius: var(--radius-sm);
+      background-color: var(--surface-alt);
+      border: 1px solid var(--border-strong);
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .progress-bar-track {
+      width: 100%;
+      height: 6px;
+      background-color: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background-color: var(--primary);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .quiz-body {
+      flex: 1;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .question-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .statement-content p {
+      margin: 0 0 10px;
+      color: var(--text);
+      font-size: 0.98rem;
+      line-height: 1.6;
+    }
+
+    .statement-content p:last-child {
+      margin-bottom: 0;
+    }
+
+    .statement-item {
+      padding: 6px 10px;
+      margin: 6px 0;
+      background-color: var(--surface-alt);
+      border-left: 3px solid var(--primary);
+      border-radius: 0 8px 8px 0;
+      font-size: 0.95rem;
+    }
+
+    .statement-code {
+      background-color: var(--code-bg);
+      color: var(--code-text);
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.86rem;
+      line-height: 1.5;
+      margin: 10px 0;
+      white-space: pre;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option-card {
+      width: 100%;
+      text-align: left;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px;
+      min-height: 54px;
+      border-radius: var(--radius-md);
+      background-color: var(--surface);
+      border: 1.5px solid var(--border-strong);
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .option-card:active {
+      transform: scale(0.99);
+    }
+
+    .option-card.selected {
+      background-color: var(--primary-soft);
+      border-color: var(--primary);
+      box-shadow: 0 0 0 1px var(--primary) inset;
+    }
+
+    .option-letter {
+      flex-shrink: 0;
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.9rem;
+      background-color: var(--surface-alt);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-strong);
+      margin-top: 1px;
+    }
+
+    .option-card.selected .option-letter {
+      background-color: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .option-text {
+      font-size: 0.95rem;
+      line-height: 1.48;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .quiz-footer {
+      position: sticky;
+      bottom: 0;
+      z-index: 20;
+      background-color: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 10px;
+      box-shadow: 0 -2px 10px rgba(15, 23, 42, 0.05);
+    }
+
+    /* =========================================================
+       TELA DE RESULTADO E GABARITO
+       ========================================================= */
+    .result-view {
+      padding: 18px 16px calc(32px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .score-hero {
+      text-align: center;
+      padding: 22px 18px;
+    }
+
+    .score-percent {
+      font-size: 2.8rem;
+      font-weight: 900;
+      line-height: 1.1;
+      color: var(--primary);
+      margin: 6px 0;
+    }
+
+    .score-fraction {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 16px;
+    }
+
+    .score-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .stat-box {
+      padding: 10px 8px;
+      border-radius: var(--radius-sm);
+      background-color: var(--surface-alt);
+      border: 1px solid var(--border);
+    }
+
+    .stat-box strong {
+      display: block;
+      font-size: 1.3rem;
+      font-weight: 800;
+    }
+
+    .stat-box span {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .stat-box.ok strong { color: var(--success); }
+    .stat-box.err strong { color: var(--danger); }
+    .stat-box.blank strong { color: var(--text-muted); }
+
+    .unit-perf-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .unit-perf-item {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .unit-perf-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .unit-bar-track {
+      height: 8px;
+      background-color: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .unit-bar-fill {
+      height: 100%;
+      background-color: var(--primary);
+      border-radius: 999px;
+    }
+
+    .result-actions {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 520px) {
+      .result-actions {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .filter-chip {
+      min-height: 38px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      background-color: var(--surface);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-strong);
+    }
+
+    .filter-chip.active {
+      background-color: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .review-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .review-card {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .review-opt {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background-color: var(--surface-alt);
+      font-size: 0.92rem;
+    }
+
+    .review-opt.is-correct {
+      background-color: var(--success-soft);
+      border-color: var(--success-border);
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .review-opt.is-wrong {
+      background-color: var(--danger-soft);
+      border-color: var(--danger-border);
+      color: var(--text);
+    }
+
+    .review-opt-letter {
+      font-weight: 800;
+      flex-shrink: 0;
+      min-width: 22px;
+    }
+
+    .review-opt.is-correct .review-opt-letter { color: var(--success); }
+    .review-opt.is-wrong .review-opt-letter { color: var(--danger); }
+
+    .explanation-box {
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background-color: var(--primary-soft);
+      border-left: 4px solid var(--primary);
+      font-size: 0.9rem;
+      color: var(--text);
+    }
+
+    .explanation-box strong {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--primary);
+    }
+
+    .bank-alert-box {
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background-color: var(--warning-soft);
+      border: 1px solid var(--warning-border);
+      border-left: 4px solid var(--warning);
+      font-size: 0.89rem;
+      color: var(--text);
+    }
+
+    .bank-alert-box strong {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--warning);
+    }
+
+    /* =========================================================
+       MODAIS (MAPA DE QUESTÕES & CONFIRMAÇÃO)
+       ========================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background-color: rgba(15, 23, 42, 0.65);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    @media (min-width: 560px) {
+      .modal-backdrop {
+        align-items: center;
+      }
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 520px;
+      max-height: 82vh;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 1.1rem;
+      font-weight: 800;
+    }
+
+    .map-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(48px, 1fr));
+      gap: 8px;
+      overflow-y: auto;
+      padding: 4px 2px;
+    }
+
+    .map-cell {
+      height: 44px;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      font-size: 0.92rem;
+      background-color: var(--surface-alt);
+      color: var(--text-secondary);
+      border: 1.5px solid var(--border-strong);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .map-cell.answered {
+      background-color: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .map-cell.current {
+      box-shadow: 0 0 0 3px var(--warning);
+      border-color: var(--warning);
+    }
+
+    .map-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .legend-dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      margin-right: 5px;
+      vertical-align: middle;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+    }
+
+    .modal-actions .btn {
+      flex: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- ==================== TELA INICIAL ==================== -->
+    <main id="home-view" class="home-view">
+      <div class="home-topbar">
+        <div>
+          <h1 class="home-title">Simulado de Linguagem Orientada a Objetos</h1>
+          <p class="home-subtitle">Unidades 1 a 4 • 48 questões únicas</p>
+        </div>
+        <button id="theme-toggle-home" class="btn-icon" aria-label="Alternar modo claro e escuro" title="Alternar tema">🌙</button>
+      </div>
+
+      <!-- Última tentativa salva -->
+      <div id="last-attempt-container" class="hidden"></div>
+
+      <!-- Seleção de Unidades -->
+      <section class="card">
+        <h2 class="section-label">Escolha as unidades para treinar</h2>
+        <div id="unit-chips" class="chips-grid">
+          <button type="button" class="chip active" data-unit="all">Todas (48)</button>
+          <button type="button" class="chip active" data-unit="1">Unidade 1 (13)</button>
+          <button type="button" class="chip active" data-unit="2">Unidade 2 (12)</button>
+          <button type="button" class="chip active" data-unit="3">Unidade 3 (11)</button>
+          <button type="button" class="chip active" data-unit="4">Unidade 4 (12)</button>
+        </div>
+      </section>
+
+      <!-- Opções do Simulado -->
+      <section class="card">
+        <h2 class="section-label">Configurações</h2>
+        <div class="switch-row">
+          <div class="switch-info">
+            <strong>Embaralhar ordem das questões</strong>
+            <span>Apresenta as perguntas em ordem aleatória</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="opt-shuffle-questions" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="switch-row">
+          <div class="switch-info">
+            <strong>Embaralhar ordem das alternativas</strong>
+            <span>Mistura as opções A, B, C, D e E em cada questão</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="opt-shuffle-options" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+      </section>
+
+      <button id="btn-start-quiz" type="button" class="btn btn-primary start-btn">
+        Iniciar Simulado (48 questões)
+      </button>
+    </main>
+
+    <!-- ==================== TELA DO QUESTIONÁRIO ==================== -->
+    <section id="quiz-view" class="quiz-view hidden">
+      <header class="quiz-header">
+        <div class="quiz-header-top">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <button id="btn-quit-quiz" class="btn-icon" aria-label="Voltar ao início" title="Voltar ao início">←</button>
+            <span id="quiz-progress-text" class="quiz-progress-text">Questão 1 de 48</span>
+          </div>
+          <div class="quiz-header-actions">
+            <button id="btn-open-map" type="button" class="btn-map">☰ Mapa</button>
+            <button id="theme-toggle-quiz" class="btn-icon" aria-label="Alternar tema" title="Alternar tema">🌙</button>
+          </div>
+        </div>
+        <div class="progress-bar-track">
+          <div id="quiz-progress-fill" class="progress-bar-fill" style="width: 0%;"></div>
+        </div>
+      </header>
+
+      <div class="quiz-body">
+        <article class="card">
+          <div class="question-meta-row">
+            <span id="question-badge" class="badge">Unidade 1 • Ativ. Q1</span>
+            <span id="question-answered-count" class="badge badge-neutral">0 respondidas</span>
+          </div>
+          <div id="question-statement" class="statement-content"></div>
+        </article>
+
+        <div id="options-list" class="options-list" role="radiogroup" aria-label="Alternativas da questão"></div>
+      </div>
+
+      <footer class="quiz-footer">
+        <button id="btn-prev" type="button" class="btn btn-secondary">← Anterior</button>
+        <button id="btn-next" type="button" class="btn btn-primary">Próxima →</button>
+        <button id="btn-finish" type="button" class="btn btn-success">Finalizar</button>
+      </footer>
+    </section>
+
+    <!-- ==================== TELA DE RESULTADO E GABARITO ==================== -->
+    <section id="result-view" class="result-view hidden">
+      <div class="home-topbar">
+        <div>
+          <h1 class="home-title">Resultado do Simulado</h1>
+          <p id="result-subtitle" class="home-subtitle">Confira seu desempenho e o gabarito comentado</p>
+        </div>
+        <button id="theme-toggle-result" class="btn-icon" aria-label="Alternar tema" title="Alternar tema">🌙</button>
+      </div>
+
+      <section class="card score-hero">
+        <div class="section-label" style="margin-bottom:4px;">Aproveitamento Geral</div>
+        <div id="result-percent" class="score-percent">0%</div>
+        <div id="result-fraction" class="score-fraction">0 de 48 acertos</div>
+        <div class="score-stats-grid">
+          <div class="stat-box ok">
+            <strong id="stat-correct">0</strong>
+            <span>Certas</span>
+          </div>
+          <div class="stat-box err">
+            <strong id="stat-wrong">0</strong>
+            <span>Erradas</span>
+          </div>
+          <div class="stat-box blank">
+            <strong id="stat-blank">0</strong>
+            <span>Em branco</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 class="section-label">Desempenho por Unidade</h2>
+        <div id="unit-perf-list" class="unit-perf-list"></div>
+      </section>
+
+      <div class="result-actions">
+        <button id="btn-retry-wrong" type="button" class="btn btn-primary">Treinar Apenas as que Errei</button>
+        <button id="btn-back-home" type="button" class="btn btn-secondary">Voltar ao Início</button>
+      </div>
+
+      <section>
+        <h2 class="section-label">Gabarito Comentado</h2>
+        <div id="review-filters" class="filter-bar" style="margin-bottom: 12px;"></div>
+        <div id="review-list" class="review-list"></div>
+      </section>
+    </section>
+  </div>
+
+  <!-- ==================== MODAL: MAPA DE QUESTÕES ==================== -->
+  <div id="modal-map" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-map-title">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 id="modal-map-title" class="modal-title">Mapa de Questões</h3>
+        <button id="btn-close-map" class="btn-icon" aria-label="Fechar mapa">✕</button>
+      </div>
+      <div class="map-legend">
+        <span><i class="legend-dot" style="background:var(--primary);"></i>Respondida</span>
+        <span><i class="legend-dot" style="background:var(--surface-alt); border:1px solid var(--border-strong);"></i>Em branco</span>
+        <span><i class="legend-dot" style="background:var(--warning);"></i>Atual</span>
+      </div>
+      <div id="map-grid" class="map-grid"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CONFIRMAÇÃO GENÉRICA ==================== -->
+  <div id="modal-confirm" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-confirm-title">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 id="modal-confirm-title" class="modal-title">Confirmar ação</h3>
+      </div>
+      <p id="modal-confirm-message" style="margin:0; color:var(--text-secondary); font-size:0.95rem;"></p>
+      <div class="modal-actions">
+        <button id="btn-confirm-cancel" type="button" class="btn btn-secondary">Voltar</button>
+        <button id="btn-confirm-ok" type="button" class="btn btn-primary">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================
+       BANCO COMPLETO DAS 48 QUESTÕES ÚNICAS (UNIDADES 1 A 4)
+       ========================================================= */
+    const QUESTIONS = [
+      // ==================== UNIDADE 1 (13 questões) ====================
+      {
+        id: "Q1",
+        unit: 1,
+        source: "Ativ. Q1/Q3",
+        correctIndex: 1,
+        statement: `No paradigma de programação orientada a objetos, o encapsulamento refere-se ao controle do acesso aos dados e comportamentos de um objeto, por meio da definição de níveis de visibilidade e da provisão de interfaces bem definidas. Esse mecanismo promove a integridade dos estados internos, reduz o acoplamento entre componentes e possibilita a evolução independente da implementação, desde que as interfaces públicas permaneçam estáveis. Entender as implicações práticas do encapsulamento é fundamental para projetar classes robustas e manter a coesão e a segurança das abstrações.
+
+Assinale a alternativa que completa corretamente a afirmativa: "No contexto de encapsulamento em orientação a objetos, é correto afirmar que"`,
+        options: [
+          "a classe oculta sua representação interna e pode expor apenas os métodos públicos necessários à sua utilização, mantendo a implementação privada.",
+          "ele permite que atributos internos sejam acessados e modificados unicamente por meio de interfaces definidas pela própria classe, assegurando controle sobre seu estado.",
+          "o encapsulamento aplica-se exclusivamente aos atributos, métodos não podem ter sua visibilidade controlada por modificadores de acesso.",
+          "todo método que é encapsulado torna-se automaticamente protegido, sem possibilidade de definição explícita de public, private ou protected.",
+          "o encapsulamento elimina a necessidade de mecanismos de reutilização como herança ou composição, tornando-os redundantes."
+        ],
+        explanation: "O gabarito da plataforma prioriza a definição focada no controle exclusivo de acesso e modificação dos atributos internos via interfaces definidas pela própria classe. As demais opções que restringem modificadores ou eliminam herança são falsas."
+      },
+      {
+        id: "Q2",
+        unit: 1,
+        source: "Ativ. Q2",
+        correctIndex: 4,
+        statement: `A herança é um mecanismo fundamental da programação orientada a objetos que estabelece uma relação de especialização entre classes. Por meio da herança, uma classe pode reutilizar definições existentes, estender comportamentos e representar hierarquias conceituais. Esse mecanismo influencia o desenho de sistemas, a manutenção e a extensão de funcionalidades, exigindo atenção à coesão, acoplamento e ao princípio da substituição de Liskov para preservar corretude e previsibilidade das abstrações envolvidas.
+
+Assinale a alternativa que completa corretamente a afirmação: a herança em orientação a objetos`,
+        options: [
+          "reduz automaticamente a quantidade de objetos instanciados em tempo de execução.",
+          "compartilha apenas atributos entre classes, excluindo métodos.",
+          "torna todos os métodos herdados públicos e livremente acessíveis independentemente do modificador de acesso.",
+          "cria novas classes sem relação semântica com classes existentes.",
+          "permite que uma classe herde atributos e métodos de outra, possibilitando reutilização e especialização."
+        ],
+        explanation: "A herança permite que subclasses herdem atributos e métodos (conforme os modificadores de acesso) de uma superclasse, promovendo reutilização de código e especialização."
+      },
+      {
+        id: "Q3",
+        unit: 1,
+        source: "Ativ. Q4",
+        correctIndex: 4,
+        statement: `Em programação orientada a objetos, uma classe funciona como um molde conceitual que define atributos e comportamentos comuns a um conjunto de entidades, enquanto objetos são concretizações desse molde com estados individuais. No contexto de um sistema de biblioteca, a classe "Livro" especifica características como título, autor e ISBN, bem como métodos para operações pertinentes, e cada livro cadastrado no sistema representa uma ocorrência concreta dessas definições. Compreender a distinção entre conceito, instância e relacionamentos de herança é fundamental para modelagem adequada e manutenção do software.
+
+Considere as afirmações a seguir, relativas ao relacionamento entre a classe "Livro" e um livro cadastrado no sistema:
+I. A classe "Livro" define o tipo e o comportamento, enquanto cada livro cadastrado é uma instância dessa classe.
+II. Um livro cadastrado é uma variável que armazena o título e o autor, sem associação direta ao conceito de classe.
+III. A relação entre classe "Livro" e um livro cadastrado exemplifica o mecanismo de instanciação, não o mecanismo de herança entre tipos.
+
+A alternativa que completa corretamente a afirmação acima é:`,
+        options: [
+          "I é falsa, II é falsa, III é verdadeira.",
+          "I é verdadeira, II é verdadeira, III é falsa.",
+          "I é falsa, II é verdadeira, III é falsa.",
+          "I é verdadeira, II é verdadeira, III é verdadeira.",
+          "I é verdadeira, II é falsa, III é verdadeira."
+        ],
+        explanation: "I e III são verdadeiras porque cada livro cadastrado é uma instância (objeto) criada a partir da classe Livro (instanciação, não herança). II é falsa pois o objeto tem associação direta com a classe que o originou."
+      },
+      {
+        id: "Q4",
+        unit: 1,
+        source: "Ativ. Q5",
+        correctIndex: 0,
+        statement: `Em sistemas orientados a objetos, os princípios fundamentais da programação orientada a objetos fornecem um arcabouço conceitual que favorece modularidade, reutilização e manutenção do código. Esses princípios englobam mecanismos como encapsulamento, abstração, herança e polimorfismo, cada um contribuindo de modo distinto para a separação de responsabilidades e para a capacidade dos componentes de se adaptarem a diferentes contextos de execução.
+
+O princípio da programação orientada a objetos que permite que um objeto apresente comportamentos distintos conforme o contexto em que é utilizado, promovendo flexibilidade e extensibilidade no código, é:`,
+        options: [
+          "Polimorfismo.",
+          "Abstração.",
+          "Herança.",
+          "Encapsulamento.",
+          "Modularidade."
+        ],
+        explanation: "Polimorfismo significa \"muitas formas\" e permite que uma mesma operação ou objeto assuma comportamentos distintos conforme o contexto ou a implementação concreta."
+      },
+      {
+        id: "Q5",
+        unit: 1,
+        source: "Ativ. Q6/Q8",
+        correctIndex: 4,
+        statement: `A orientação a objetos organiza o software em unidades coesas, cada uma encapsulando estado e comportamento. A modularidade, decorrente dessa organização, reduz o acoplamento entre componentes e torna as fronteiras de responsabilidade explícitas, fatores que impactam diretamente a manutenção, a testabilidade e a reutilização de código. Em projetos de maior escala, modularidade facilita a divisão de trabalho, a evolução independente de componentes e a composição de sistemas por meio de interfaces bem definidas.
+
+A modularidade na orientação a objetos resulta primordialmente em:`,
+        options: [
+          "Garante acesso global a todos os métodos ao promover acoplamento entre módulos.",
+          "Facilita a exclusão de métodos por dispersar responsabilidades entre classes.",
+          "Impede completamente o uso de variáveis globais em qualquer arquitetura orientada a objetos.",
+          "Simplifica o acesso direto e indiscriminado aos dados das classes por centralizar estados.",
+          "Permite isolar e reutilizar funcionalidades por meio de encapsulamento e interfaces."
+        ],
+        explanation: "A modularidade divide o software em unidades coesas e pouco acopladas, isolando e permitindo a reutilização de funcionalidades por meio de encapsulamento e interfaces bem definidas."
+      },
+      {
+        id: "Q6",
+        unit: 1,
+        source: "Ativ. Q7",
+        correctIndex: 3,
+        statement: `Na programação orientada a objetos, a distinção entre classe e instância é fundamental para modelagem e implementação de sistemas. A classe descreve a estrutura e o comportamento que os objetos podem ter, por meio de atributos e métodos, enquanto a instância representa um objeto concreto gerado a partir dessa definição, possuindo valores específicos para seus atributos e podendo executar os métodos da classe. Compreender essa relação é essencial para conceber corretamente abstrações, reutilização de código e gerenciamento de estado em aplicações orientadas a objetos.
+
+Assinale a alternativa que define corretamente a relação entre classe e instância.`,
+        options: [
+          "A classe é uma estrutura imutável, enquanto a instância representa um tipo de herança aplicado em tempo de execução.",
+          "A classe é uma variável, e a instância é um método, caracterizando a relação entre definição e execução.",
+          "A classe e a instância são termos equivalentes, usados indistintamente para descrever objetos em orientação a objetos.",
+          "A classe funciona como um molde abstrato, e a instância é o objeto concreto criado a partir desse molde, com valores próprios de seus atributos.",
+          "A classe apenas define métodos, e a instância serve exclusivamente para excluí-los ou torná-los inoperantes em tempo de execução."
+        ],
+        explanation: "A classe atua como o molde (definição de atributos e métodos), enquanto a instância é o objeto concreto criado em memória com estado próprio."
+      },
+      {
+        id: "Q7",
+        unit: 1,
+        source: "Ativ. Q9",
+        correctIndex: 2,
+        statement: `Polimorfismo é um princípio central da programação orientada a objetos que possibilita que entidades compartilhem uma mesma interface e apresentem comportamentos distintos conforme a sua implementação concreta. Essa característica facilita a escrita de código genérico, promove a extensibilidade do sistema e reduz o acoplamento entre componentes, ao permitir que chamadas a métodos sejam resolvidas em tempo de execução para a implementação apropriada.
+
+Assinale a alternativa que completa corretamente a afirmativa proposta a seguir. Ao aplicar polimorfismo em um projeto orientado a objetos, obtém-se a vantagem de:`,
+        options: [
+          "reduzir automaticamente a quantidade de memória utilizada por instâncias de classes.",
+          "evitar a criação de subclasses em todas as hierarquias de classes.",
+          "permitir que um mesmo método apresente comportamentos distintos conforme a implementação concreta.",
+          "garantir que todos os métodos de uma hierarquia sejam acessíveis como públicos.",
+          "eliminar a necessidade de herança como mecanismo de reutilização de código."
+        ],
+        explanation: "O polimorfismo permite que uma mesma assinatura de método produza comportamentos específicos diferentes dependendo da classe concreta do objeto."
+      },
+      {
+        id: "Q8",
+        unit: 1,
+        source: "Ativ. Q10",
+        correctIndex: 1,
+        statement: `A orientação a objetos estrutura sistemas de software por meio de classes que encapsulam estado e comportamento, e por objetos que representam instâncias dessas classes. Essa organização favorece a modelagem de domínios reais, a separação de responsabilidades, e a definição de interfaces bem definidas entre componentes. Entre os princípios associados estão encapsulamento, herança e polimorfismo, que, quando aplicados de forma adequada, tornam o código mais modular, testável e passível de evolução, reduzindo custos de manutenção e facilitando a extensão de funcionalidades.
+
+A vantagem apresentada pela organização de um sistema em classes e objetos é:`,
+        options: [
+          "Impedir a adição de novas funcionalidades para preservar a estabilidade do sistema.",
+          "Promover reutilização de código, modularidade e facilitação da manutenção e extensão do sistema.",
+          "Reduzir automaticamente o número de linhas de código, independentemente das decisões de projeto.",
+          "Incentivar a escrita de código repetitivo para representar entidades semelhantes.",
+          "Aumentar a dependência entre módulos, simplificando a integração entre componentes."
+        ],
+        explanation: "Estruturar o sistema em classes e objetos melhora a modularidade, a reutilização de código, a manutenção e a facilidade de estender o software."
+      },
+      {
+        id: "Q9",
+        unit: 1,
+        source: "Aval. Q1",
+        correctIndex: 1,
+        statement: `Em uma aplicação para controle de biblioteca, a classe Livro encapsula atributos como título, autor e ISBN, e implementa operações específicas como emprestar() e devolver(). A organização dos dados e comportamentos relacionados ao domínio do livro é empregada para representar conceitos do paradigma de orientação a objetos, favorecendo coesão e controle de acesso às funcionalidades do objeto.
+
+A presença de métodos como emprestar() e devolver() dentro da classe Livro caracteriza, de forma primária, o conceito de orientação a objetos denominado:`,
+        options: [
+          "Abstração.",
+          "Encapsulamento.",
+          "Modularidade.",
+          "Herança.",
+          "Polimorfismo."
+        ],
+        explanation: "O encapsulamento reúne dados (atributos) e os comportamentos que operam sobre eles (métodos como emprestar() e devolver()) na mesma unidade (classe), controlando o acesso ao estado interno."
+      },
+      {
+        id: "Q10",
+        unit: 1,
+        source: "Aval. Q2",
+        correctIndex: 2,
+        statement: `Em modelagem orientada a objetos para uma aplicação bancária, as entidades Cliente e Conta representam conceitos distintos com relacionamentos bem definidos. A associação entre Cliente e Conta precisa refletir a cardinalidade e os princípios de encapsulamento e baixo acoplamento, permitindo que cada cliente possua e gerencie múltiplas contas sem expor detalhes internos do objeto Conta. A escolha adequada da estrutura de armazenamento influencia a manutenção, a clareza do design e a conformidade com padrões de projeto usados em contextos corporativos.
+
+A melhor prática para representar e armazenar múltiplos objetos Conta associados a um mesmo Cliente é:`,
+        options: [
+          "Utilizar variáveis globais para manter instâncias de Conta acessíveis por referência direta em todo o sistema.",
+          "Encapsular operações em funções individuais soltas no código, sem relação direta com a classe Cliente, para gerenciar as contas de um cliente.",
+          "Incluir na classe Cliente uma coleção adequada, por exemplo uma lista ou array, contendo referências às instâncias de Conta associadas a esse cliente.",
+          "Armazenar as contas apenas como atributos privados dentro da classe Conta, sem manter referências em Cliente, confiando na própria classe Conta para representar a propriedade.",
+          "Criar uma classe Banco que contenha todos os objetos do sistema e fazer com que Cliente não mantenha referência às suas contas, centralizando toda a lógica em um gerenciador único."
+        ],
+        explanation: "Uma relação 1-para-N entre Cliente e Conta é modelada de forma limpa e encapsulada incluindo uma coleção (como List ou array) de objetos Conta dentro da classe Cliente."
+      },
+      {
+        id: "Q11",
+        unit: 1,
+        source: "Aval. Q3",
+        correctIndex: 2,
+        statement: `Em programação orientada a objetos, os conceitos fundamentais permitem organizar o código para promover reutilização, manutenção e redução de complexidade cognitiva. Dentre esses conceitos, alguns se relacionam com a forma como informações internas de um objeto são apresentadas aos consumidores do seu serviço, enquanto outros tratam de relações de especialização, variação de comportamento ou organização estrutural. Compreender distinções conceituais entre esses princípios é essencial para projetar sistemas robustos e coesos.
+
+Assinale a alternativa que completa corretamente a afirmação a seguir. Ao esconder detalhes de implementação e expor apenas a interface pública de um objeto, está sendo aplicado o conceito de`,
+        options: [
+          "Herança, que permite a criação de novas classes a partir de uma base existente e a reutilização de comportamento entre tipos relacionados.",
+          "Abstração, que foca na modelagem de conceitos relevantes para o domínio, representando entidades pelos seus aspectos essenciais sem detalhar a implementação.",
+          "Encapsulamento, que restringe o acesso aos dados internos e operações de um objeto, expondo apenas os membros necessários por meio de uma interface bem definida.",
+          "Modularidade, que organiza o sistema em componentes ou módulos independentes para facilitar manutenção e composição.",
+          "Polimorfismo, que possibilita que diferentes tipos sejam tratados por uma mesma interface, alterando o comportamento concreto em tempo de execução."
+        ],
+        explanation: "Esconder detalhes internos de implementação e expor somente a interface pública controlada define o princípio do encapsulamento."
+      },
+      {
+        id: "Q12",
+        unit: 1,
+        source: "Aval. Q4",
+        correctIndex: 0,
+        statement: `Em um sistema de gestão de estudantes, classes como "Aluno" e "Professor" frequentemente compartilham características comuns, por exemplo "nome" e "idade". A modelagem orientada a objetos dispõe de mecanismos para evitar a repetição de atributos e comportamentos entre classes relacionadas, promovendo reutilização e manutenção mais simples do código. Entender qual princípio permite definir membros comuns em uma estrutura hierárquica é essencial para projetar modelos de domínio coesos e expressivos.
+
+Assinale a alternativa que completa corretamente a afirmação a seguir: o princípio da orientação a objetos que permite definir atributos e comportamentos comuns em uma classe pai, de modo que classes filhas os herdem e evitem redundância, é:`,
+        options: [
+          "Herança, que possibilita que classes derivadas recebam atributos e métodos de uma classe base para promover reutilização de código.",
+          "Encapsulamento, que visa ocultar o estado interno de um objeto e controlar seu acesso por meio de métodos públicos.",
+          "Polimorfismo, que permite tratar objetos de classes diferentes por meio de uma interface comum e alterar comportamento em tempo de execução.",
+          "Instanciação, que refere-se ao processo de criação de objetos a partir de uma classe concreta em tempo de execução.",
+          "Abstração, que consiste em representar entidades por meio de atributos e operações essenciais, filtrando detalhes irrelevantes."
+        ],
+        explanation: "Definir atributos comuns (como nome e idade) em uma classe pai (ex: Pessoa) para que Aluno e Professor os herdem é o uso clássico de Herança."
+      },
+      {
+        id: "Q13",
+        unit: 1,
+        source: "Aval. Q5",
+        correctIndex: 4,
+        statement: `Em programação orientada a objetos, uma classe define um tipo abstrato que descreve propriedades e comportamentos compartilhados, servindo como molde para a criação de objetos concretos. A partir de uma classe "Veículo" podem ser instanciados objetos que representam exemplares específicos desse tipo, cada um com seu estado particular, enquanto métodos definem comportamentos associados à classe e atributos armazenam dados do estado dos objetos.
+
+Assinale a alternativa que completa corretamente a afirmação a seguir. O objeto "Carro", criado a partir da classe "Veículo", é:`,
+        options: [
+          "Um atributo definido na classe \"Veículo\".",
+          "Uma função independente do conceito de classe.",
+          "Um construtor utilizado para criar objetos da classe \"Veículo\".",
+          "Um método da classe \"Veículo\".",
+          "Uma instância da classe \"Veículo\"."
+        ],
+        explanation: "Um objeto criado a partir de uma classe é formalmente chamado de instância dessa classe."
+      },
+
+      // ==================== UNIDADE 2 (12 questões) ====================
+      {
+        id: "Q14",
+        unit: 2,
+        source: "Ativ. Q1",
+        correctIndex: 0,
+        statement: `Em um sistema de controle de veículos, o projeto adotou herança, definindo uma classe base Veiculo e especializações como Carro e Moto que reutilizam atributos e comportamentos comuns. Essa prática visa promover abstração e reutilização, entretanto exige atenção ao princípio da responsabilidade única e ao acoplamento entre classes, de modo que a hierarquia permaneça coerente com o domínio e permita evolução sem violar encapsulamento ou introduzir rigidez excessiva.
+
+A utilização de herança para criar Carro e Moto a partir da classe Veiculo contribui para o sistema, pois:`,
+        options: [
+          "Facilita a manutenção e a expansão do sistema por promover reutilização e centralização de comportamento comum.",
+          "Aumenta o número de classes sem necessidade, gerando complexidade estrutural desnecessária.",
+          "Reduz a flexibilidade do sistema devido à rigidez imposta pela hierarquia de classes.",
+          "Dificulta a detecção de erros por introduzir comportamentos ambíguos na hierarquia.",
+          "Não possui benefício algum, pois apenas transfere problemas de projeto sem ganhos aparentes."
+        ],
+        explanation: "Centralizar o que é comum em Veiculo evita duplicação em Carro e Moto, facilitando tanto a manutenção quanto a criação de novas subclasses no futuro."
+      },
+      {
+        id: "Q15",
+        unit: 2,
+        source: "Ativ. Q2",
+        correctIndex: 0,
+        statement: `Em um sistema de classificação de filmes, a categorização por idade exige avaliação sequencial de intervalos temporais mutuamente exclusivos, por exemplo lançamento quando o filme tem menos de um ano, recente quando tem entre um e cinco anos inclusive e antigo quando tem mais de cinco anos. Para implementar tal lógica é necessário escolher uma estrutura de decisão que permita testar condições ordenadas, garantir exclusividade das categorias e manter clareza e manutenção do código.
+
+Complete a frase a seguir com a alternativa correta. A estrutura de decisão mais adequada para classificar um filme em "lançamento", "recente" ou "antigo" com base em intervalos de idade é a`,
+        options: [
+          "if-else if-else, que avalia condições sequenciais e permite testar intervalos numéricos mutuamente exclusivos.",
+          "switch, que avalia expressões discretas e não é adequado para intervalos contínuos de idade.",
+          "for, que permite iterar sobre um intervalo de valores para determinar a categoria.",
+          "try-catch, que captura exceções em tempo de execução e não se destina à seleção entre múltiplos intervalos condicionais.",
+          "do-while, que executa um bloco ao menos uma vez antes de avaliar a condição, sendo apropriado para repetição controlada por usuário."
+        ],
+        explanation: "A estrutura if-else if-else avalia faixas/intervalos numéricos de forma sequencial e garante que apenas uma categoria mutuamente exclusiva seja selecionada."
+      },
+      {
+        id: "Q16",
+        unit: 2,
+        source: "Ativ. Q3",
+        correctIndex: 2,
+        statement: `Em um sistema de gerenciamento acadêmico, as notas de cada aluno são armazenadas em uma estrutura linear indexada, como um array ou lista. Para calcular a média aritmética é necessário percorrer todos os elementos, acumular a soma das notas e posteriormente dividir pelo número de elementos válidos. A escolha da estrutura de repetição impacta legibilidade, controle de índices e possibilidades de iteração sobre coleções heterogêneas ou com tamanho dinâmico.
+
+Assinale a alternativa que apresenta a estrutura de repetição mais apropriada para percorrer todas as notas em um array e acumular seu valor para posterior cálculo da média.`,
+        options: [
+          "Try-catch, por capturar exceções durante a leitura das notas e garantir a continuidade da agregação.",
+          "If, por permitir executar condicionais sobre cada elemento individualmente e assim controlar a soma.",
+          "For, por permitir iteração indexada e determinística sobre todos os elementos de um array, facilitando soma e controle de índices.",
+          "Switch, por possibilitar seleção multi-ramo baseada no valor das notas e, dessa forma, agregar resultados.",
+          "Begin end, por delimitar blocos de código e estruturar a operação de soma dentro de um escopo."
+        ],
+        explanation: "O laço for é a estrutura de repetição ideal para percorrer arrays de tamanho conhecido com controle direto de índice."
+      },
+      {
+        id: "Q17",
+        unit: 2,
+        source: "Ativ. Q4/Q7",
+        correctIndex: 2,
+        statement: `Em um sistema de compras online, a política de descontos atribui percentuais com base na quantidade de itens adquiridos: 5% para compras de 1 a 10 itens, 10% para compras de 11 a 20 itens, e 15% para mais de 20 itens. Implementar essa regra requer escolher uma estrutura de controle que permita avaliar faixas numéricas, garantir a avaliação exclusiva de um único ramo e manter legibilidade e facilidade de manutenção do código. A correta seleção da construção de decisão influencia diretamente a clareza da lógica e a mitigação de erros em regras de negócio que dependem de intervalos.
+
+A estrutura de controle mais adequada para implementar a lógica de descontos por faixas de quantidade de itens, avaliando intervalos numéricos mutuamente exclusivos e assegurando que apenas um ramo seja executado, é:`,
+        options: [
+          "switch, pois expressa eficientemente múltiplos intervalos numéricos disjuntos sem necessidade de comparações.",
+          "try-catch, pois captura exceções na entrada da quantidade e direciona para o cálculo do desconto adequado.",
+          "if-else, pois permite avaliar condições de intervalo com comparações compostas e garantir execução exclusiva de um único ramo.",
+          "do-while, pois assegura que a verificação das faixas de quantidade ocorra ao menos uma vez antes da aplicação do desconto.",
+          "for, pois permite iterar sobre a coleção de itens para aplicar descontos por unidade."
+        ],
+        explanation: "Regras de negócio baseadas em faixas numéricas (1 a 10, 11 a 20, > 20) exigem operadores relacionais compostos, resolvidos com if-else."
+      },
+      {
+        id: "Q18",
+        unit: 2,
+        source: "Ativ. Q5",
+        correctIndex: 3,
+        statement: `Em um sistema de verificação de idade para acesso a conteúdos adultos, a lógica responsável por decidir se um usuário tem permissão deve avaliar uma condição booleana simples, comparando a idade informada com o patamar legal, tipicamente 18 anos. Para esse propósito é desejável uma estrutura de controle que permita executar um bloco de código quando a condição for verdadeira e, opcionalmente, outro bloco quando for falsa, garantindo clareza sem introduzir iterações desnecessárias nem complexidade de múltiplos ramos quando a lógica for binária.
+
+Assinale a alternativa que completa corretamente a afirmação a seguir. A estrutura de controle mais apropriada para avaliar se a idade de um usuário é maior ou igual a 18 anos e executar um bloco de código com base nessa condição é a alternativa`,
+        options: [
+          "Estrutura de repetição while, indicada para repetições condicionais até que uma condição deixe de ser verdadeira.",
+          "Estrutura do-while, indicada para repetições que garantem pelo menos uma execução do bloco antes da verificação da condição.",
+          "Estrutura de repetição for, indicada para iterações determinadas sobre coleções ou intervalos.",
+          "Estrutura condicional if, indicada para avaliação de uma expressão booleana e execução seletiva de blocos.",
+          "Estrutura condicional switch, indicada para seleção entre múltiplos ramos com base em valores discretos."
+        ],
+        explanation: "Para avaliar uma única condição booleana (idade >= 18) e executar seletivamente um bloco, a estrutura adequada é o condicional if."
+      },
+      {
+        id: "Q19",
+        unit: 2,
+        source: "Ativ. Q6/Q8",
+        correctIndex: 0,
+        statement: `Em um sistema de vendas online, a classe Produto é utilizada por componentes distintos, como CarrinhoDeCompras e Pedido, servindo como representação central dos atributos e comportamentos relacionados aos itens comercializados. A reutilização dessa classe evita duplicação de lógica e centraliza alterações funcionais, impactando aspectos do ciclo de desenvolvimento, qualidade do software e manutenção. Entender os trade-offs entre ganho de produtividade e implicações de acoplamento é essencial para decisões de projeto coerentes com requisitos não funcionais e restrições arquiteturais.
+
+Assinale a alternativa correta que corresponde ao principal benefício da reutilização de classes no contexto apresentado.`,
+        options: [
+          "Reduz o tempo de desenvolvimento por meio do reaproveitamento de código e testes já existentes.",
+          "Aumenta a complexidade do sistema devido à maior dependência entre componentes.",
+          "Incrementa substancialmente o consumo de memória pela multiplicação de referências a instâncias compartilhadas.",
+          "Provoca maior dificuldade de manutenção ao concentrar responsabilidades em um único ponto.",
+          "Elimina a necessidade de definição de interfaces entre componentes que interagem com a classe reutilizada."
+        ],
+        explanation: "Reutilizar uma classe já implementada e testada (como Produto) reduz o tempo de desenvolvimento e evita duplicação de código."
+      },
+      {
+        id: "Q20",
+        unit: 2,
+        source: "Ativ. Q9",
+        correctIndex: 0,
+        statement: `Para implementar um jogo em que o sistema gera um número aleatório e o jogador repete tentativas até acertar, é necessário escolher uma estrutura de repetição que garanta execução inicial do bloco de tentativa e verificação posterior da condição de término. A escolha adequada depende de garantir pelo menos uma interação antes da avaliação da condição, minimizar repetição de código e facilitar a leitura do fluxo lógico, considerando também a clareza para manipular entrada do jogador e controle de término do laço.
+
+A escolha da estrutura de repetição mais adequada para garantir que o bloco de tentativa seja executado pelo menos uma vez e que a condição de término seja verificada após essa execução é:`,
+        options: [
+          "do-while, por executar o bloco inicialmente e avaliar a condição somente ao final.",
+          "try-catch, por capturar exceções durante cada tentativa e controlar a repetição.",
+          "switch, por direcionar fluxos de acordo com o valor da tentativa do jogador.",
+          "for, por permitir contagem explícita de iterações e controle de término.",
+          "if-else, por avaliar a condição e decidir repetição de forma concisa."
+        ],
+        explanation: "O laço do-while é pós-testado: executa o bloco pelo menos uma vez e só então avalia a condição de continuidade no final."
+      },
+      {
+        id: "Q21",
+        unit: 2,
+        source: "Ativ. Q10",
+        correctIndex: 0,
+        statement: `Em um sistema de gerenciamento de funcionários, a classe Funcionario é utilizada tanto na funcionalidade de processamento de folha de pagamento quanto na avaliação de desempenho. Essa prática de empregar a mesma entidade de software em diferentes subsistemas ilustra um princípio de engenharia de software que visa reduzir duplicação, promover consistência semântica e facilitar a manutenção do código, ao passo que demanda atenção ao acoplamento entre responsabilidades e à coesão da classe para evitar violações de projeto.
+
+A utilização da mesma classe Funcionario em diferentes funcionalidades do sistema caracteriza, de forma mais precisa, a afirmação a seguir.`,
+        options: [
+          "Reutilização de código, pois a classe Funcionario é aproveitada em diferentes partes do sistema para evitar duplicação e manter consistência.",
+          "Encapsulamento, pois a classe Funcionario oculta sua implementação interna ao ser reutilizada em vários módulos.",
+          "Polimorfismo, pois a classe Funcionario altera seu tipo em tempo de execução para atender a diferentes funcionalidades.",
+          "Herança, pois a classe Funcionario necessariamente deriva de outra classe que permite seu emprego em múltiplas funcionalidades.",
+          "Modularidade, pois a classe Funcionario, isolada em módulo independente, automaticamente garante que diversas funcionalidades a utilizem sem impacto no acoplamento."
+        ],
+        explanation: "Empregar a mesma classe em múltiplos subsistemas sem duplicá-la ilustra diretamente o princípio da reutilização de código."
+      },
+      {
+        id: "Q22",
+        unit: 2,
+        source: "Aval. Q1",
+        correctIndex: 2,
+        statement: `Em um sistema de cadastro de alunos, é necessário garantir que cada aluno possua pelo menos quatro notas registradas antes do cálculo da média final. A validação deve considerar tanto a presença quanto a contagem das notas associadas a cada aluno, permitindo tratamento apropriado quando um registro estiver incompleto. A escolha da estrutura de controle influencia legibilidade, eficiência e robustez do código, sendo relevante considerar iteração para percorrer alunos, condicionais para verificar quantidade de notas e laços que permitam repetição até que uma condição de integridade seja satisfeita.
+
+Assinale a alternativa que completa corretamente a afirmativa a seguir, sobre a adequação das estruturas de controle indicadas, para verificar se cada aluno possui ao menos quatro notas antes de calcular a média final.
+
+Afirmações:
+1. O uso de uma estrutura if dentro de um laço for é adequado para iterar sobre a lista de alunos e verificar, para cada um, se a quantidade de notas atende ao mínimo exigido antes de proceder ao cálculo.
+2. É possível utilizar um laço while para interromper a varredura ao identificar um aluno sem o número mínimo de notas, tratando o caso conforme a política do sistema.
+3. A estrutura do-while permite validar a condição de quantidade de notas após a inserção de pelo menos uma nota, sendo útil quando o sistema solicita repetidamente entradas até atingir o mínimo requerido.`,
+        options: [
+          "Apenas a afirmação 2 está correta.",
+          "Apenas as afirmações 2 e 3 estão corretas.",
+          "Apenas as afirmações 1 e 2 estão corretas.",
+          "Apenas a afirmação 1 está correta.",
+          "Todas as afirmações estão corretas."
+        ],
+        explanation: "As afirmações 1 (for + if) e 2 (while para varredura/interrupção) tratam da verificação das notas já registradas antes do cálculo da média. A afirmação 3 descreve um laço de entrada interativa de dados, fugindo do objetivo de validar registros existentes (além de na plataforma original o texto das afirmações ter aparecido colado por erro dentro da letra e)."
+      },
+      {
+        id: "Q23",
+        unit: 2,
+        source: "Aval. Q2",
+        correctIndex: 1,
+        statement: `No desenvolvimento de sistemas orientados a objetos, construtores são responsáveis pela inicialização de instâncias, permitindo estabelecer um estado consistente logo após a criação do objeto. A sobrecarga de construtores consiste em definir múltiplos construtores com assinaturas distintas, cada um apto a inicializar atributos conforme diferentes necessidades de uso. A prática favorece flexibilidade na criação de objetos, encapsula regras de inicialização e reduz a necessidade de chamadas adicionais para configurar o estado inicial. A escolha adequada de construtores contribui para clareza da API da classe e para a prevenção de objetos em estado inválido.
+
+Dentre as opções a seguir, a principal vantagem de usar sobrecarga de construtores em uma classe orientada a objetos como Produto é:`,
+        options: [
+          "Permitir que a classe possua menos métodos de instância.",
+          "Facilitar a inicialização de objetos com diferentes configurações e valores iniciais.",
+          "Impedir que o estado do objeto seja modificado após sua criação.",
+          "Assegurar que todos os objetos sempre sejam criados com valores padrões predefinidos.",
+          "Reduzir a quantidade de memória utilizada pela aplicação em tempo de execução."
+        ],
+        explanation: "A sobrecarga de construtores oferece múltiplas assinaturas (diferentes listas de parâmetros), flexibilizando a criação de objetos com diferentes combinações de valores iniciais."
+      },
+      {
+        id: "Q24",
+        unit: 2,
+        source: "Aval. Q3/Q4",
+        correctIndex: 3,
+        statement: `Considere o trecho de código abaixo, empregado em um sistema de vendas para determinar se um usuário é elegível a um desconto a partir de sua idade. A variável idade é inicializada com 17 e a variável elegivelParaDesconto é declarada sem atribuição inicial. A estrutura utiliza um bloco if-else para definir o valor booleano com base na comparação da idade com 18. Em linguagens fortemente tipadas como Java, a atribuição condicional explícita é funcional, porém existem formas mais concisas e idiomáticas de obter o mesmo efeito, que reduzem redundância e risco de erro sem alterar a semântica esperada.
+
+\`\`\`java
+int idade = 17;
+boolean elegivelParaDesconto;
+if (idade >= 18) { elegivelParaDesconto = true; } else { elegivelParaDesconto = false; }
+\`\`\`
+
+A afirmação que completa corretamente a análise do trecho de código acima é:`,
+        options: [
+          "O código está incorreto em tempo de execução, pois a variável elegivelParaDesconto não recebe valor padrão antes do bloco if-else.",
+          "A variável idade deveria ser do tipo double para evitar erros de comparação entre inteiros e literais numéricos.",
+          "A expressão if (idade > 18) deveria substituir a comparação atual para corrigir a lógica do programa.",
+          "O código pode ser simplificado de forma idiomática atribuindo diretamente o resultado da expressão relacional à variável booleana.",
+          "O código não apresenta erros e representa a forma mais concisa e recomendada de atribuição condicional em linguagens como Java."
+        ],
+        explanation: "Como a expressão relacional idade >= 18 já retorna um boolean, o bloco if-else inteiro pode ser simplificado diretamente para boolean elegivelParaDesconto = (idade >= 18);."
+      },
+      {
+        id: "Q25",
+        unit: 2,
+        source: "Aval. Q5",
+        correctIndex: 4,
+        statement: `Em orientação a objetos, a modelagem de entidades relacionadas pode ser feita por diferentes mecanismos, entre os quais se destacam herança, composição, implementação de interfaces e uso de classes abstratas. A escolha entre esses mecanismos depende do relacionamento conceitual entre as entidades, seja ele um relacionamento "é-um", que favorece herança, seja um relacionamento "tem-um", que favorece composição, ou a necessidade de contratos comportamentais, que justifica o uso de interfaces ou classes abstratas. Compreender a semântica desses mecanismos é essencial para garantir reutilização adequada, baixo acoplamento e clareza do modelo.
+
+Assinale a alternativa que representa a melhor abordagem para criar a classe Carro de modo a reutilizar propriedades e comportamentos de Veiculo, adicionando características específicas de um carro.`,
+        options: [
+          "Usar composição para incluir uma instância de Veiculo como atributo de Carro, delegando comportamento quando necessário.",
+          "Criar uma instância de Veiculo dentro de Carro e usar sobrecarga de métodos para adaptar funcionalidades.",
+          "Declarar Carro como interface e fazer com que Veiculo a implemente, fornecendo assim a funcionalidade de veículo.",
+          "Implementar Veiculo como classe abstrata e não estabelecer relação de herança entre Carro e Veiculo.",
+          "Fazer com que Carro herde de Veiculo, permitindo reutilização de propriedades e especialização de comportamento por meio de subclasse."
+        ],
+        explanation: "Carro \"é-um\" Veiculo (relação de especialização), portanto herança (Carro extends Veiculo) é a modelagem adequada."
+      },
+
+      // ==================== UNIDADE 3 (11 questões) ====================
+      {
+        id: "Q26",
+        unit: 3,
+        source: "Ativ. Q1",
+        correctIndex: 4,
+        statement: `Em programação orientada a objetos, interfaces são mecanismos que definem um conjunto de métodos abstratos e especificam contratos formais entre componentes. Elas permitem que diferentes classes adotem a mesma assinatura de operações, garantindo interoperabilidade e possibilitando polimorfismo estável em tempo de compilação e execução. Ao separar a definição do comportamento de sua implementação, as interfaces favorecem baixo acoplamento e maior flexibilidade na evolução do sistema, além de facilitar testes e substituição de implementações sem impacto direto nas dependências.
+
+Complete a frase a seguir: As interfaces são utilizadas em programação para __________, permitindo que diferentes classes compartilhem um mesmo __________ sem dependerem diretamente umas das outras.
+
+Assinale a alternativa que completa corretamente as lacunas.`,
+        options: [
+          "implementar herança múltipla; encapsulamento.",
+          "aumentar a performance; algoritmo.",
+          "organizar o código; construtor.",
+          "simplificar o design do banco de dados; esquema.",
+          "definir contratos; comportamento."
+        ],
+        explanation: "Interfaces especificam contratos formais de assinatura para que classes distintas compartilhem um mesmo comportamento com baixo acoplamento."
+      },
+      {
+        id: "Q27",
+        unit: 3,
+        source: "Ativ. Q2/Q7",
+        correctIndex: 0,
+        statement: `O encapsulamento é um princípio central da programação orientada a objetos que visa proteger o estado interno de um objeto, controlando o acesso a seus atributos e implementações internas. Esse controle é geralmente implementado por meio de modificadores de acesso, que definem se membros da classe podem ser visualizados ou invocados por código externo, por subclasses ou por tipos dentro do mesmo módulo. A escolha apropriada do modificador de acesso contribui para a integridade do objeto e facilita a manutenção e evolução do software ao limitar dependências externas ao comportamento interno da classe.
+
+Assinale a alternativa que completa corretamente a afirmação: o modificador de acesso que permite que um atributo seja acessado somente dentro da própria classe é`,
+        options: [
+          "Private.",
+          "Public.",
+          "Protected.",
+          "Internal.",
+          "Default."
+        ],
+        explanation: "O modificador private restringe a visibilidade do membro estritamente à própria classe onde foi declarado."
+      },
+      {
+        id: "Q28",
+        unit: 3,
+        source: "Ativ. Q3/Q8",
+        correctIndex: 3,
+        statement: `Em programação orientada a objetos, uma classe representa uma abstração que define o conjunto de características e comportamentos comuns a instâncias do mesmo tipo. As características são representadas por atributos, que armazenam o estado dos objetos, enquanto os comportamentos são implementados por métodos. Compreender a distinção entre atributos, métodos, herança e interfaces é fundamental para modelar corretamente entidades e suas responsabilidades em um sistema orientado a objetos.
+
+Assinale a alternativa correta, completando a afirmação: um atributo em uma classe é corretamente representado por`,
+        options: [
+          "uma classe derivada que reutiliza membros de outra classe.",
+          "uma interface que especifica os métodos que a classe deve implementar.",
+          "uma função cujo propósito principal é modificar apenas o estado da própria classe.",
+          "uma variável declarada na classe que armazena dados do objeto.",
+          "um método que executa uma operação sobre o objeto."
+        ],
+        explanation: "Atributos são as variáveis declaradas dentro da classe responsáveis por armazenar os dados (estado) de cada objeto."
+      },
+      {
+        id: "Q29",
+        unit: 3,
+        source: "Ativ. Q4/Q6",
+        correctIndex: 2,
+        statement: `Em linguagens orientadas a objetos, classes abstratas são tipos que podem declarar comportamentos sem fornecê-los completamente, servindo como contratos parciais para hierarquias de herança. Elas podem conter métodos abstratos, que exigem implementação em subclasses concretas, e métodos concretos, que fornecem comportamento reutilizável. Além disso, classes abstratas aceitam atributos e construtores, e impõem restrições de herança que variam conforme a linguagem, sendo comum que uma classe concreta estenda uma única classe direta em linguagens que não suportam herança múltipla de classe. Compreender essas propriedades é essencial para modelar corretamente hierarquias e reutilização de código.
+
+Considerando as características das classes abstratas descritas no texto-base, assinale a alternativa que indica corretamente quais afirmações são verdadeiras:
+I. Uma classe abstrata pode ter métodos concretos e abstratos.
+II. É obrigatório sobrescrever todos os métodos abstratos em uma classe concreta que herde de uma classe abstrata.
+III. Classes abstratas podem conter atributos.
+IV. Uma classe concreta pode estender apenas uma classe abstrata.`,
+        options: [
+          "Somente I, III e IV estão corretas.",
+          "Somente I e II estão corretas.",
+          "Somente I e III estão corretas.",
+          "Somente II, III e IV estão corretas.",
+          "Todas estão corretas."
+        ],
+        explanation: "I e III são garantidamente verdadeiras em qualquer linguagem OO. IV depende da linguagem (C++ e Python permitem herança múltipla).",
+        bankAlert: "Falha nas alternativas do Moodle: tecnicamente I, II e III são verdadeiras (ou todas, em Java puro), mas não existe alternativa \"Somente I, II e III\" e \"Todas estão corretas\" foi rejeitada pela plataforma. \"Somente I e III\" é a opção mais consistente com a ressalva do texto-base (considerando II uma pegadinha semântica entre implementar/sobrescrever e IV dependente da linguagem)."
+      },
+      {
+        id: "Q30",
+        unit: 3,
+        source: "Ativ. Q5",
+        correctIndex: 3,
+        statement: `A definição de exceções personalizadas em Java permite ao desenvolvedor representar condições de erro específicas do domínio da aplicação, facilitar o tratamento diferenciado de falhas e transportar contexto adicional sobre a ocorrência. Exceções customizadas são normalmente criadas estendendo uma classe de exceção existente, como Exception para exceções verificadas ou RuntimeException para exceções não verificadas. Essas classes podem declarar construtores, atributos e métodos auxiliares para encapsular informações relevantes, sem obrigatoriedade de redefinir métodos herdados como toString() ou getMessage(), embora tal prática seja comum quando se deseja formatar ou enriquecer a descrição do erro.
+
+Considerando as características e práticas relativas à criação de exceções personalizadas em Java, assinale a alternativa que corretamente indica quais das afirmativas a seguir são verdadeiras:
+I. Uma exceção personalizada deve herdar de uma classe existente, como Exception ou RuntimeException.
+II. Exceções personalizadas podem incluir métodos e atributos adicionais para fornecer mais contexto sobre o erro.
+III. É obrigatório sobrescrever o método toString() ao criar uma exceção personalizada.
+IV. Exceções personalizadas podem ser usadas para representar regras de negócios específicas do sistema.
+
+A alternativa que apresenta a combinação correta de afirmativas é:`,
+        options: [
+          "Somente I, III e IV estão corretas.",
+          "Somente I e III estão corretas.",
+          "Todas estão corretas.",
+          "Somente I, II e IV estão corretas.",
+          "Somente II e IV estão corretas."
+        ],
+        explanation: "I, II e IV são verdadeiras. A afirmação III é falsa porque sobrescrever toString() é opcional, não obrigatório."
+      },
+      {
+        id: "Q31",
+        unit: 3,
+        source: "Ativ. Q9",
+        correctIndex: 2,
+        statement: `No contexto de programação orientada a objetos em Java, classes abstratas definem contratos e comportamento parcial, podendo declarar métodos abstratos que carecem de implementação. Essas classes existem para serem estendidas por subclasses concretas que forneçam implementações dos métodos abstratos. A tentativa de criar uma instância direta de uma classe declarada como abstract conflita com a semântica da linguagem, que exige que apenas classes concretas, com todas as implementações necessárias, sejam instanciadas.
+
+Ao considerar o código abaixo:
+\`\`\`java
+abstract class Animal { abstract void emitirSom(); }
+class Cachorro extends Animal { @Override void emitirSom() { System.out.println("Latido"); } }
+\`\`\`
+
+A alternativa que completa corretamente a afirmação sobre o que ocorre ao tentarmos instanciar diretamente a classe Animal é:`,
+        options: [
+          "A classe Cachorro precisará ser marcada como abstract para que Animal possa ser instanciada.",
+          "O programa compilará, mas lançará uma exceção em tempo de execução ao tentar instanciar Animal.",
+          "Um erro de compilação ocorrerá, pois classes abstratas não podem ser instanciadas diretamente.",
+          "A classe Animal será instanciada normalmente, permitindo chamadas a emitirSom().",
+          "Um erro de compilação ocorrerá apenas se a classe Cachorro não sobrescrever o método emitirSom()."
+        ],
+        explanation: "Em Java, tentar fazer new Animal() em uma classe declarada como abstract gera erro de compilação imediatamente."
+      },
+      {
+        id: "Q32",
+        unit: 3,
+        source: "Ativ. Q10",
+        correctIndex: 2,
+        statement: `Em programação orientada a objetos, interfaces definem contratos de comportamento que podem ser implementados por várias classes distintas, promovendo polimorfismo por subtipagem. Esse mecanismo permite tratar objetos de diferentes classes de forma uniforme quando compartilham a mesma interface. Interfaces não representam implementações, por isso não podem, em geral, ser instanciadas diretamente, embora linguagens modernas admitam mecanismos auxiliares como métodos estáticos ou implementações padrão. O uso de interfaces complementa conceitos de hierarquia e reutilização, e quando corretamente projetadas, favorece a substituibilidade prevista pelo princípio de Liskov, contribuindo para designs mais flexíveis e testáveis.
+
+Considerando o texto-base sobre interfaces e polimorfismo por subtipagem, assinale a alternativa que indica corretamente quais afirmativas abaixo são verdadeiras:
+I. O polimorfismo com interfaces permite que um mesmo método seja invocado em classes diferentes que implementam a mesma interface.
+II. É possível criar uma instância diretamente de uma interface.
+III. O uso de interfaces elimina a necessidade de herança na programação orientada a objetos.
+IV. O polimorfismo em interfaces favorece o princípio da substituição de Liskov.
+
+A alternativa que apresenta a combinação correta de afirmativas é:`,
+        options: [
+          "Somente III e IV estão corretas.",
+          "Somente I e III estão corretas.",
+          "Somente I e IV estão corretas.",
+          "Somente I e II estão corretas.",
+          "Somente II e III estão corretas."
+        ],
+        explanation: "I e IV são verdadeiras. II é falsa (interfaces não podem ser instanciadas diretamente) e III é falsa (interfaces complementam a herança, não a eliminam)."
+      },
+      {
+        id: "Q33",
+        unit: 3,
+        source: "Aval. Q1",
+        correctIndex: 3,
+        statement: `No desenvolvimento orientado a objetos em Java, interfaces definem contratos de comportamento que classes e outras interfaces podem adotar. Classes que assumem esses contratos devem fornecer implementações concretas para os métodos declarados na interface. A linguagem Java emprega palavras-chave distintas para relacionamentos entre tipos: classes estendem outras classes, interfaces estendem outras interfaces, e classes implementam interfaces. Compreender a sintaxe apropriada é fundamental para projetar hierarquias de tipos corretas e manter a coerência semântica do código.
+
+Complete a afirmação a seguir, escolhendo a alternativa que conclui corretamente: Para que uma classe em Java implemente os métodos definidos por uma interface, a declaração da classe deve ser`,
+        options: [
+          "interface MinhaClasse implements InterfaceExemplo { ... }",
+          "interface MinhaClasse extends InterfaceExemplo { ... }",
+          "class MinhaClasse extends InterfaceExemplo { ... }",
+          "class MinhaClasse implements InterfaceExemplo { ... }",
+          "class MinhaClasse estende InterfaceExemplo { ... }"
+        ],
+        explanation: "Em Java, classes usam implements para adotar uma interface (extends é usado para herança entre classes ou entre interfaces)."
+      },
+      {
+        id: "Q34",
+        unit: 3,
+        source: "Aval. Q2/Q3",
+        correctIndex: 0,
+        statement: `Em Java, o mecanismo try-catch-finally estrutura o tratamento de exceções permitindo isolamento de código sujeito a erro, captura de exceções específicas e execução de ações finais de limpeza ou liberação de recursos. O bloco try inicia o contexto de monitoramento de exceções, os blocos catch tratam exceções compatíveis lançadas no try, e o bloco finally contém código que, em condições normais de execução, é destinado a ser executado após try e catch para garantir consistência de estado. Existem regras sintáticas e semânticas relevantes, como a obrigatoriedade do bloco try quando se usa catch ou finally, a possibilidade de múltiplos catches ordenados por hierarquia de exceções, e circunstâncias nas quais o finally pode não ser executado.
+
+Considerando as regras sintáticas e o comportamento de execução do mecanismo try-catch-finally em Java, assinale a alternativa que classifica corretamente as afirmativas a seguir:
+I. O bloco try é obrigatório em um tratamento de exceções.
+II. O bloco finally será executado sempre, independentemente de uma exceção ter ocorrido.
+III. Um bloco try pode ter vários blocos catch associados.
+IV. O bloco finally é obrigatório em todas as situações.
+
+A alternativa que representa corretamente a veracidade das afirmativas é:`,
+        options: [
+          "Apenas as afirmativas I e II estão corretas.",
+          "Todas as afirmativas estão corretas.",
+          "Apenas a afirmativa II está correta.",
+          "Apenas a afirmativa I está correta.",
+          "Apenas as afirmativas II e III estão corretas."
+        ],
+        explanation: "I e III são claramente verdadeiras em Java, II vale em condições normais (falha apenas com System.exit() ou queda da JVM) e IV é falsa porque finally é opcional.",
+        bankAlert: "Falha nas alternativas do Moodle: tecnicamente I, II e III são verdadeiras (ou I e III a rigor), mas nenhuma dessas combinações existe e \"II e III\" foi rejeitada. \"Apenas I e II\" é o gabarito mais provável cadastrado por omissão de digitação da III."
+      },
+      {
+        id: "Q35",
+        unit: 3,
+        source: "Aval. Q4",
+        correctIndex: 1,
+        statement: `Classes abstratas constituem um mecanismo essencial em linguagens orientadas a objetos para modelagem de hierarquias conceituais. Elas definem contratos incompletos que demandam especialização por subclasses, ao mesmo tempo em que podem prover comportamento compartilhado por meio de métodos com implementação. Além disso, permitem a declaração de atributos e controlar parcialmente a criação de instâncias, garantindo que apenas classes concretas e completas sejam instanciadas diretamente. Compreender essas características é crucial para projetar hierarquias coerentes e reutilizáveis.
+
+Assinale a alternativa que descreve corretamente as características de uma classe abstrata.`,
+        options: [
+          "Uma classe abstrata deve ser declarada com todos os métodos abstratos, não sendo permitida a implementação parcial.",
+          "Classes abstratas servem como base para outras classes, podendo incluir tanto métodos abstratos quanto métodos concretos, além de atributos.",
+          "Métodos concretos não podem ser definidos em classes abstratas, portanto toda lógica compartilhada deve ser deslocada para utilitários externos.",
+          "Não é permitido criar atributos em uma classe abstrata, devendo-se usar sempre constantes globais ou classes auxiliares.",
+          "Classes abstratas podem ser instanciadas diretamente se contiverem métodos concretos que implementem parte de seu comportamento."
+        ],
+        explanation: "Classes abstratas atuam como classes base e podem combinar métodos abstratos, métodos concretos (com implementação) e atributos, mas nunca podem ser instanciadas diretamente."
+      },
+      {
+        id: "Q36",
+        unit: 3,
+        source: "Aval. Q5",
+        correctIndex: 1,
+        statement: `Encapsulamento constitui um princípio central da programação orientada a objetos, relacionado ao controle de acesso e à proteção do estado interno de um objeto. Por meio de mecanismos de visibilidade e de interfaces públicas, é possível ocultar detalhes de implementação, reduzir acoplamento e preservar invariantes de classe. Compreender encapsulamento auxilia na construção de sistemas mais robustos, pois permite que mudanças internas não afetem consumidores da classe, desde que a interface pública mantenha seus contratos.
+
+Assinale a alternativa que descreve corretamente o conceito de encapsulamento em programação orientada a objetos.`,
+        options: [
+          "A ação de fragmentar um sistema em múltiplas classes para organizar responsabilidades sem necessariamente impor controle de acesso ao estado interno.",
+          "A prática de ocultar os detalhes internos de uma classe, controlando o acesso ao seu estado e expondo apenas a interface necessária através de métodos e modificadores de visibilidade.",
+          "A técnica de definir construtores para inicializar atributos de uma classe no momento da criação de instâncias.",
+          "O emprego de classes aninhadas para agrupar funcionalidades relacionadas dentro de uma mesma unidade de declaração.",
+          "O processo de transferir atributos e métodos de uma classe para outra por meio de herança, de forma a reutilizar comportamento."
+        ],
+        explanation: "Encapsulamento consiste em ocultar detalhes internos e proteger o estado do objeto, expondo apenas a interface controlada via modificadores de visibilidade e métodos."
+      },
+
+      // ==================== UNIDADE 4 (12 questões) ====================
+      {
+        id: "Q37",
+        unit: 4,
+        source: "Ativ. Q1",
+        correctIndex: 2,
+        statement: `O modelo de banco de dados relacional fundamenta-se na representação de informação por meio de relações matemáticas, implementadas como tabelas bidimensionais. Cada tabela contém linhas, que representam tuplas ou instâncias de dados, e colunas, que representam atributos com tipos e domínios bem definidos. O modelo também prevê mecanismos para expressar restrições de integridade e para definir chaves que estabelecem correspondência entre tuplas de diferentes relações, permitindo consultas declarativas por meio de linguagens específicas.
+
+Assinale a alternativa correta que descreve uma característica essencial do modelo relacional de banco de dados.`,
+        options: [
+          "O modelo relacional não suporta restrições de integridade, cabendo ao software aplicativo garantir consistência.",
+          "Não há necessidade de uma linguagem específica para manipular os dados, pois toda manipulação é feita por acesso direto às estruturas físicas.",
+          "Os dados são organizados em tabelas com linhas (tuplas) e colunas (atributos), com suporte a chaves e restrições de integridade.",
+          "As relações entre dados são estabelecidas por meio de índices e ponteiros físicos que determinam a conectividade entre registros.",
+          "Os dados são armazenados em arquivos de texto organizados sequencialmente, sem estrutura de relações entre registros."
+        ],
+        explanation: "O modelo relacional organiza os dados em tabelas (relações) compostas por linhas (tuplas) e colunas (atributos), com associações lógicas por chaves e restrições de integridade."
+      },
+      {
+        id: "Q38",
+        unit: 4,
+        source: "Ativ. Q2",
+        correctIndex: 3,
+        statement: `Em sistemas que utilizam bancos de dados relacionais, as operações CRUD representam as ações básicas para manipulação de dados: Create para criação de registros, Read para leitura ou consulta, Update para alteração de dados existentes e Delete para remoção de registros. A correta associação entre cada termo do acrônimo e sua semântica operacional é fundamental para projetar transações consistentes, controlar concorrência e assegurar integridade dos dados durante o ciclo de vida das informações armazenadas.
+
+Assinale a alternativa que completa corretamente a associação com o conceito de "Update" no contexto CRUD.`,
+        options: [
+          "Definir ou criar uma nova tabela no esquema do banco de dados para armazenamento.",
+          "Excluir registros existentes de uma tabela para remoção de dados.",
+          "Inserir novos registros em uma tabela como parte da criação de dados.",
+          "Modificar valores de registros já existentes em uma tabela para atualizar informações.",
+          "Recuperar ou selecionar registros específicos de uma tabela para consulta de dados."
+        ],
+        explanation: "No CRUD, Update corresponde à alteração/atualização de valores em registros já existentes (em SQL, comando UPDATE)."
+      },
+      {
+        id: "Q39",
+        unit: 4,
+        source: "Ativ. Q3/Q9",
+        correctIndex: 3,
+        statement: `Na programação orientada a objetos, os conceitos fundamentais organizam a modelagem de entidades do domínio, promovendo modularidade e reutilização. Entre esses conceitos destacam-se estruturas que definem propriedades e comportamentos, instâncias que representam ocorrências concretas dessas estruturas, contratos que especificam serviços, unidades de implementação que agregam funcionalidades e agrupamentos lógicos de classes. Compreender a função de cada conceito é essencial para projetar sistemas coerentes e extensíveis usando princípios de encapsulamento e abstração.
+
+A estrutura que define o conjunto de atributos e métodos utilizados como molde para criar instâncias concretas em aplicações orientadas a objetos é corretamente denominada:`,
+        options: [
+          "Interface.",
+          "Objeto.",
+          "Pacote.",
+          "Classe.",
+          "Método."
+        ],
+        explanation: "A Classe é o molde que especifica atributos e métodos a partir do qual os objetos (instâncias concretas) são criados."
+      },
+      {
+        id: "Q40",
+        unit: 4,
+        source: "Ativ. Q4",
+        correctIndex: 3,
+        statement: `Arrays são estruturas de dados fundamentais que proporcionam acesso contíguo e indexado a elementos, resultando em operações de leitura e escrita com complexidade temporal previsível. Contudo, essa eficiência espacial e temporal acarreta restrições práticas em cenários onde a quantidade de dados varia ao longo do tempo ou onde é necessária uma gestão de memória mais flexível. Entre as limitações mais relevantes estão a necessidade de conhecimento prévio do número de elementos, custos envolvidos em realocações quando se utiliza redundância de capacidade, e desafios associados à inserção e remoção em posições arbitrárias sem operações de deslocamento de elementos.
+
+Complete a afirmativa a seguir com a alternativa correta, de modo que a frase fique verdadeira e completa. A principal limitação estrutural dos arrays tradicionais é`,
+        options: [
+          "a dificuldade inerente de serem manipulados por algoritmos recursivos, inviabilizando sua utilização em soluções recursivas.",
+          "a impossibilidade de serem utilizados em linguagens não orientadas a objetos, limitando seu emprego a paradigmas específicos.",
+          "a incapacidade de armazenar tipos de dados complexos, restringindo-os apenas a valores primitivos.",
+          "o tamanho fixo definido no momento da criação, o que limita sua flexibilidade diante de conjuntos de dados dinâmicos.",
+          "a necessidade de inicialização explícita de cada elemento no momento da criação, o que torna seu uso impraticável em coleções grandes."
+        ],
+        explanation: "Arrays tradicionais possuem tamanho fixo alocado na criação, dificultando o redimensionamento quando o volume de dados varia dinamicamente."
+      },
+      {
+        id: "Q41",
+        unit: 4,
+        source: "Ativ. Q5",
+        correctIndex: 2,
+        statement: `As coleções em Java oferecem diferentes contratos comportamentais que orientam sua utilização em aplicações. A interface Set representa um contrato para coleções que não permitem elementos duplicados, concentrando-se na unicidade dos elementos armazenados. No entanto, a implementação concreta de Set pode ou não preservar ordem de iteração, dependendo da classe específica utilizada, e não fornece índices numéricos para acesso direto por posição como ocorrem em estruturas baseadas em listas.
+
+Afirmação: A interface Set é usada para coleções que não permitem elementos duplicados.
+Razão: O Set organiza os dados de forma sequencial e garante índices únicos para acesso.
+
+Assinale a alternativa correta.`,
+        options: [
+          "A afirmação e a razão estão corretas, e a razão justifica a afirmação.",
+          "Tanto a afirmação quanto a razão estão incorretas.",
+          "A afirmação está correta, mas a razão está incorreta.",
+          "A afirmação e a razão estão corretas, mas a razão não justifica a afirmação.",
+          "A afirmação está incorreta, mas a razão está correta."
+        ],
+        explanation: "A afirmação é verdadeira (Set garante unicidade), mas a razão é falsa: Set não garante ordem sequencial (ex: HashSet) nem fornece acesso por índice numérico (característica de List)."
+      },
+      {
+        id: "Q42",
+        unit: 4,
+        source: "Ativ. Q6/Q8",
+        correctIndex: 4,
+        statement: `Em aplicações Java que persistem informações de clientes em arquivos de texto, é necessário escolher classes da API de E/S que ofereçam escrita de caracteres com eficiência e controle de codificação. A combinação de classes pode prover buffering para desempenho e configuração de charset, enquanto algumas classes são orientadas à leitura ou ao tratamento de dados binários serializados. A seleção adequada impacta a legibilidade do arquivo, a interoperabilidade entre sistemas e o desempenho das operações de gravação.
+
+Assinale a alternativa que apresenta a classe mais adequada da API padrão de Java para escrever texto em arquivos quando se busca uma implementação básica de escrita de caracteres.`,
+        options: [
+          "ObjectOutputStream",
+          "Scanner",
+          "BufferedReader",
+          "InputStreamReader",
+          "FileWriter"
+        ],
+        explanation: "FileWriter é a classe básica voltada à escrita de caracteres em arquivos de texto. Scanner, BufferedReader e InputStreamReader são de leitura, e ObjectOutputStream grava objetos binários serializados."
+      },
+      {
+        id: "Q43",
+        unit: 4,
+        source: "Ativ. Q7",
+        correctIndex: 4,
+        statement: `Em bancos de dados relacionais, a integridade referencial é um conjunto de restrições que preserva a consistência das relações entre tabelas por meio de chaves primárias e estrangeiras. A definição de ações associadas a operações de atualização e exclusão, tais como RESTRICT, CASCADE, SET NULL ou NO ACTION, determina o comportamento do sistema quando existem referências entre registros. Assim, a integridade referencial não apenas impede inconsistências de referências, como também pode ser gerenciada por políticas que permitem ou impedem automaticamente a remoção ou alteração de registros referenciados, conforme as regras de negócio e o modelo de dados.
+
+Afirmação: A integridade referencial em um banco de dados relacional é garantida por meio de chaves primárias e estrangeiras.
+Razão: A integridade referencial assegura que um registro em uma tabela principal só pode ser excluído se não houver registros associados em tabelas relacionadas.
+
+Com base nas informações anteriores, assinale a alternativa correta.`,
+        options: [
+          "Tanto a afirmação quanto a razão estão incorretas.",
+          "A afirmação está correta, mas a razão está incorreta.",
+          "A afirmação e a razão estão corretas, mas a razão não justifica a afirmação.",
+          "A afirmação está incorreta, mas a razão está correta.",
+          "A afirmação e a razão estão corretas, e a razão justifica a afirmação."
+        ],
+        explanation: "A integridade referencial vincula chaves primárias e estrangeiras para evitar registros órfãos.",
+        bankAlert: "Tecnicamente, a razão seria incorreta (alternativa b) pois políticas como ON DELETE CASCADE e ON DELETE SET NULL permitem excluir registros referenciados. Porém, a plataforma rejeitou a opção \"b\", adotando a definição simplificada clássica de bloqueio de exclusão (provável gabarito \"e\")."
+      },
+      {
+        id: "Q44",
+        unit: 4,
+        source: "Ativ. Q10",
+        correctIndex: 4,
+        statement: `Design patterns são soluções padronizadas e reutilizáveis para problemas recorrentes no desenvolvimento de software orientado a objetos, organizando estruturas de classes e objetos para melhorar manutenibilidade e flexibilidade. Esses padrões são classificados em famílias, conforme o tipo de problema que abordam, como criação, estrutura e comportamento. Os padrões estruturais descrevem como compor classes e objetos para formar estruturas maiores, reduzindo o acoplamento e promovendo a reutilização de implementações ao adaptar ou combinar componentes existentes.
+
+Complete a afirmação a seguir corretamente. O padrão estrutural que fornece uma interface que torna compatíveis duas interfaces incompatíveis, permitindo que classes com APIs divergentes colaborem sem modificar seu código-fonte, é o`,
+        options: [
+          "Factory, padrão de criação que define uma interface para criar objetos, delegando às subclasses a decisão sobre qual classe concreta instanciar.",
+          "Command, padrão comportamental que encapsula uma solicitação como um objeto, separando o emissor do executor e possibilitando operações como desfazer e enfileirar.",
+          "Observer, padrão comportamental que define uma dependência um-para-muitos entre objetos, notificando automaticamente os observadores sobre mudanças de estado.",
+          "Singleton, padrão de criação que garante uma única instância global de uma classe para controlar acesso a recursos compartilhados.",
+          "Adapter, padrão estrutural que converte a interface de uma classe em outra interface esperada pelos clientes, permitindo a colaboração entre APIs incompatíveis."
+        ],
+        explanation: "O padrão estrutural Adapter atua como um adaptador entre duas interfaces incompatíveis sem alterar o código original das classes."
+      },
+      {
+        id: "Q45",
+        unit: 4,
+        source: "Aval. Q1",
+        correctIndex: 1,
+        statement: `O princípio do encapsulamento na programação orientada a objetos define o controle sobre a visibilidade e o acesso aos componentes internos de uma classe. Ao restringir o acesso direto a atributos e implementar interfaces por meio de métodos específicos, o encapsulamento promove integridade dos dados, reduz o acoplamento entre módulos e facilita a manutenção e evolução do sistema, pois mudanças internas na representação podem ser realizadas sem impactar consumidores da classe.
+
+Complete a afirmação a seguir, escolhendo a alternativa que a torna verdadeira de forma precisa e concisa. O princípio do encapsulamento na programação orientada a objetos garante que:`,
+        options: [
+          "As instâncias de classes sejam instanciadas automaticamente pelo compilador sem intervenção do programador.",
+          "Os detalhes internos de implementação de uma classe sejam ocultados, com acesso controlado por métodos ou interfaces públicos.",
+          "Os atributos de uma classe sejam compartilhados implicitamente entre todas as suas instâncias, independentemente do contexto.",
+          "Todas as variáveis de uma classe sejam acessíveis diretamente por qualquer código.",
+          "Os métodos de uma classe sejam obrigatoriamente visíveis e usados por todas as outras classes."
+        ],
+        explanation: "O encapsulamento oculta os detalhes internos da classe e expõe apenas métodos/interfaces controlados para proteger a integridade dos dados."
+      },
+      {
+        id: "Q46",
+        unit: 4,
+        source: "Aval. Q2",
+        correctIndex: 3,
+        statement: `Em Java, a seleção adequada de coleções e classes de I/O é fundamental para organizar dados em memória e persistir informações em arquivos de forma eficiente e segura. A API de coleções oferece interfaces e implementações com características distintas quanto a ordenação, acesso e complexidade de operações. Paralelamente, as classes de I/O e de serialização determinam como dados primitivos e objetos são convertidos para fluxo de bytes e gravados em disco. Compreender as responsabilidades específicas de List, Map, Queue e das classes de fluxo permite projetar soluções que equilibrem desempenho, previsibilidade e corretude na manipulação e persistência de dados.
+
+Assinale a alternativa que relaciona corretamente as afirmações I a V com as capacidades das coleções e das classes de I/O em Java, completando corretamente a proposição a seguir, de modo que a alternativa escolhida seja a única verdadeira:
+I. A interface List permite manipular coleções ordenadas de dados.
+II. A classe HashMap é adequada para armazenar pares chave-valor.
+III. A classe BufferedWriter é usada para leitura eficiente de arquivos.
+IV. A interface Queue organiza dados em uma estrutura FIFO (First In, First Out).
+V. A classe ObjectOutputStream é usada para serializar objetos e gravá-los em arquivos.`,
+        options: [
+          "Apenas II, IV e V são verdadeiras.",
+          "Apenas II, III e IV são verdadeiras.",
+          "Todas as afirmativas I, II, III, IV e V são verdadeiras.",
+          "Apenas I, II e V são verdadeiras.",
+          "Apenas I, II e IV são verdadeiras."
+        ],
+        explanation: "III é indiscutivelmente falsa (BufferedWriter é para escrita; leitura é BufferedReader). I, II, IV e V são corretas no uso geral de Java (embora nem toda Queue seja estritamente FIFO, como PriorityQueue).",
+        bankAlert: "Falha nas alternativas do Moodle: tecnicamente I, II, IV e V são verdadeiras, mas não há alternativa com as quatro. Como \"Apenas I, II e IV\" foi rejeitada, \"Apenas I, II e V\" (considerando que Queue admite implementações não-FIFO) ou \"Apenas II, IV e V\" é o gabarito cadastrado."
+      },
+      {
+        id: "Q47",
+        unit: 4,
+        source: "Aval. Q3",
+        correctIndex: 1,
+        statement: `Em uma aplicação de controle de notas escolares, é necessário armazenar as notas de 30 alunos em 5 disciplinas. A modelagem adequada dos dados em memória deve facilitar o acesso por aluno e por disciplina, possibilitar iterações eficientes para cálculos estatísticos e permitir associação direta entre cada aluno e suas respectivas notas nas disciplinas. A escolha da estrutura de array influencia diretamente a legibilidade do código, a facilidade de indexação e o desempenho de operações típicas como cálculo de médias por aluno ou por disciplina.
+
+A estrutura de array mais apropriada para representar as notas de 30 alunos em 5 disciplinas é:`,
+        options: [
+          "Um array multidimensional 5 x 30.",
+          "Um array multidimensional 30 x 5.",
+          "Um array unidimensional de 150 elementos.",
+          "Trinta arrays unidimensionais de 5 elementos.",
+          "Cinco arrays unidimensionais de 30 elementos."
+        ],
+        explanation: "Uma matriz notas[30][5] agrupa cada aluno em uma linha (30) e suas respectivas disciplinas nas colunas (5), permitindo acesso direto notas[aluno][disciplina]."
+      },
+      {
+        id: "Q48",
+        unit: 4,
+        source: "Aval. Q4/Q5",
+        correctIndex: 0,
+        statement: `No desenvolvimento de uma aplicação para gestão de clientes, objetos que representam informações pessoais precisam ser persistidos para posterior recuperação e processamento. Em Java, uma das estratégias utilizadas é a serialização, processo pelo qual uma instância de classe é transformada em um fluxo de bytes para armazenamento ou transmissão e posteriormente reconstruída por desserialização. A correta aplicação da serialização exige compreensão de convenções da linguagem, como a implementação de Serializable, o controle de atributos transitórios e a compatibilidade entre versões da classe via serialVersionUID, além de implicações de segurança e desempenho no armazenamento de dados binários.
+
+Considere as proposições abaixo e assinale a alternativa que expressa corretamente sua validade.
+Afirmação: A serialização de objetos em Java é necessária para gravar objetos complexos em arquivos.
+Razão: Durante a serialização, todos os atributos da classe são convertidos automaticamente em strings para armazenamento.`,
+        options: [
+          "A afirmação está correta, mas a razão está incorreta.",
+          "A afirmação e a razão estão corretas, mas a razão não justifica a afirmação.",
+          "A afirmação e a razão estão corretas, e a razão justifica a afirmação.",
+          "Tanto a afirmação quanto a razão estão incorretas.",
+          "A afirmação está incorreta, mas a razão está correta."
+        ],
+        explanation: "A afirmação é verdadeira para gravação direta de objetos via API padrão (ObjectOutputStream), mas a razão é falsa: a serialização gera fluxo de bytes (binário), não strings, e ignora campos transient e static."
+      }
+    ];
+
+    /* =========================================================
+       ESTADO DA APLICAÇÃO
+       ========================================================= */
+    const STORAGE_KEY_LAST = "simulado_poo_last_attempt_v1";
+    const STORAGE_KEY_THEME = "simulado_poo_theme_v1";
+    const LETTERS = ["A", "B", "C", "D", "E"];
+
+    const state = {
+      selectedUnits: new Set([1, 2, 3, 4]),
+      shuffleQuestions: true,
+      shuffleOptions: true,
+      // Sessão atual do quiz
+      sessionQuestions: [], // [{ question, optionOrder: [origIdx...], selectedPos: null | 0..4 }]
+      currentIndex: 0,
+      reviewFilter: "all", // all | wrong | correct | alerts
+      confirmCallback: null
+    };
+
+    /* =========================================================
+       UTILITÁRIOS
+       ========================================================= */
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    /**
+     * Formata o enunciado preservando blocos de código ```java ... ```,
+     * itens romanos (I., II., III., IV., V.), numerados (1., 2., 3.)
+     * e blocos Afirmação: / Razão:.
+     */
+    function formatStatement(rawText) {
+      const codeBlockRegex = /```(?:java)?\n([\s\S]*?)```/g;
+      let html = "";
+      let lastIndex = 0;
+      let match;
+
+      const processPlainBlock = (text) => {
+        const lines = text.split("\n");
+        let out = "";
+        for (const rawLine of lines) {
+          const line = rawLine.trim();
+          if (!line) continue;
+
+          if (/^(I|II|III|IV|V)\.\s/.test(line) || /^[1-5]\.\s/.test(line)) {
+            out += `<div class="statement-item">${escapeHtml(line)}</div>`;
+          } else if (/^(Afirmação:|Razão:)/i.test(line)) {
+            const idx = line.indexOf(":");
+            const label = escapeHtml(line.slice(0, idx + 1));
+            const rest = escapeHtml(line.slice(idx + 1));
+            out += `<div class="statement-item"><strong>${label}</strong>${rest}</div>`;
+          } else {
+            out += `<p>${escapeHtml(line)}</p>`;
+          }
+        }
+        return out;
+      };
+
+      while ((match = codeBlockRegex.exec(rawText)) !== null) {
+        const before = rawText.slice(lastIndex, match.index);
+        html += processPlainBlock(before);
+        html += `<pre class="statement-code"><code>${escapeHtml(match[1].trim())}</code></pre>`;
+        lastIndex = codeBlockRegex.lastIndex;
+      }
+
+      html += processPlainBlock(rawText.slice(lastIndex));
+      return html;
+    }
+
+    /* =========================================================
+       GERENCIAMENTO DE TEMA (CLARO / ESCURO)
+       ========================================================= */
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      const icon = theme === "dark" ? "☀️" : "🌙";
+      document.querySelectorAll("#theme-toggle-home, #theme-toggle-quiz, #theme-toggle-result")
+        .forEach(btn => { btn.textContent = icon; });
+      try {
+        localStorage.setItem(STORAGE_KEY_THEME, theme);
+      } catch (e) {}
+    }
+
+    function initTheme() {
+      let saved = null;
+      try {
+        saved = localStorage.getItem(STORAGE_KEY_THEME);
+      } catch (e) {}
+      if (saved === "dark" || saved === "light") {
+        applyTheme(saved);
+      } else {
+        const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        applyTheme(prefersDark ? "dark" : "light");
+      }
+    }
+
+    function toggleTheme() {
+      const current = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+      applyTheme(current === "dark" ? "light" : "dark");
+    }
+
+    /* =========================================================
+       NAVEGAÇÃO ENTRE TELAS
+       ========================================================= */
+    function showView(viewId) {
+      document.getElementById("home-view").classList.add("hidden");
+      document.getElementById("quiz-view").classList.add("hidden");
+      document.getElementById("result-view").classList.add("hidden");
+      document.getElementById(viewId).classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+
+    /* =========================================================
+       TELA INICIAL (HOME)
+       ========================================================= */
+    function updateUnitChipsUI() {
+      const chips = document.querySelectorAll("#unit-chips .chip");
+      const allSelected = state.selectedUnits.size === 4;
+
+      chips.forEach(chip => {
+        const u = chip.dataset.unit;
+        if (u === "all") {
+          chip.classList.toggle("active", allSelected);
+        } else {
+          chip.classList.toggle("active", state.selectedUnits.has(Number(u)));
+        }
+      });
+
+      const count = QUESTIONS.filter(q => state.selectedUnits.has(q.unit)).length;
+      const startBtn = document.getElementById("btn-start-quiz");
+      startBtn.disabled = count === 0;
+      startBtn.textContent = count > 0
+        ? `Iniciar Simulado (${count} ${count === 1 ? "questão" : "questões"})`
+        : "Selecione pelo menos 1 unidade";
+    }
+
+    function renderLastAttempt() {
+      const container = document.getElementById("last-attempt-container");
+      let data = null;
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_LAST);
+        if (raw) data = JSON.parse(raw);
+      } catch (e) {}
+
+      if (!data) {
+        container.classList.add("hidden");
+        return;
+      }
+
+      container.classList.remove("hidden");
+      container.innerHTML = `
+        <div class="last-attempt-card">
+          <div class="last-attempt-meta">
+            <strong>Última tentativa • ${escapeHtml(data.dateStr)}</strong>
+            <span>${data.correct} de ${data.total} acertos • ${escapeHtml(data.unitsLabel)}</span>
+          </div>
+          <div class="last-attempt-score">${data.percent}%</div>
+        </div>
+      `;
+    }
+
+    /* =========================================================
+       INICIAR & RENDERIZAR QUESTIONÁRIO
+       ========================================================= */
+    function startQuizWithQuestions(questionList) {
+      const ordered = state.shuffleQuestions ? shuffleArray(questionList) : [...questionList];
+
+      state.sessionQuestions = ordered.map(q => {
+        const baseIndices = q.options.map((_, i) => i);
+        const optionOrder = state.shuffleOptions ? shuffleArray(baseIndices) : baseIndices;
+        return {
+          question: q,
+          optionOrder,
+          selectedPos: null
+        };
+      });
+
+      state.currentIndex = 0;
+      showView("quiz-view");
+      renderCurrentQuestion();
+    }
+
+    function renderCurrentQuestion() {
+      const total = state.sessionQuestions.length;
+      const item = state.sessionQuestions[state.currentIndex];
+      const q = item.question;
+
+      // Cabeçalho e progresso
+      document.getElementById("quiz-progress-text").textContent = `Questão ${state.currentIndex + 1} de ${total}`;
+      const pct = Math.round(((state.currentIndex + 1) / total) * 100);
+      document.getElementById("quiz-progress-fill").style.width = `${pct}%`;
+
+      // Badges
+      document.getElementById("question-badge").textContent = `Unidade ${q.unit} • ${q.source}`;
+      const answeredCount = state.sessionQuestions.filter(x => x.selectedPos !== null).length;
+      document.getElementById("question-answered-count").textContent = `${answeredCount}/${total} respondidas`;
+
+      // Enunciado
+      document.getElementById("question-statement").innerHTML = formatStatement(q.statement);
+
+      // Alternativas
+      const optionsEl = document.getElementById("options-list");
+      optionsEl.innerHTML = "";
+
+      item.optionOrder.forEach((origIdx, displayPos) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option-card" + (item.selectedPos === displayPos ? " selected" : "");
+        btn.setAttribute("role", "radio");
+        btn.setAttribute("aria-checked", item.selectedPos === displayPos ? "true" : "false");
+
+        btn.innerHTML = `
+          <span class="option-letter">${LETTERS[displayPos]}</span>
+          <span class="option-text">${escapeHtml(q.options[origIdx])}</span>
+        `;
+
+        btn.addEventListener("click", () => {
+          item.selectedPos = displayPos;
+          renderCurrentQuestion();
+        });
+
+        optionsEl.appendChild(btn);
+      });
+
+      // Botões do rodapé
+      document.getElementById("btn-prev").disabled = state.currentIndex === 0;
+      document.getElementById("btn-next").disabled = state.currentIndex === total - 1;
+    }
+
+    /* =========================================================
+       MODAIS (MAPA & CONFIRMAÇÃO)
+       ========================================================= */
+    function openMapModal() {
+      const grid = document.getElementById("map-grid");
+      grid.innerHTML = "";
+
+      state.sessionQuestions.forEach((item, idx) => {
+        const cell = document.createElement("button");
+        cell.type = "button";
+        cell.className = "map-cell";
+        if (item.selectedPos !== null) cell.classList.add("answered");
+        if (idx === state.currentIndex) cell.classList.add("current");
+        cell.textContent = String(idx + 1);
+        cell.addEventListener("click", () => {
+          state.currentIndex = idx;
+          closeMapModal();
+          renderCurrentQuestion();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+        grid.appendChild(cell);
+      });
+
+      document.getElementById("modal-map").classList.remove("hidden");
+    }
+
+    function closeMapModal() {
+      document.getElementById("modal-map").classList.add("hidden");
+    }
+
+    function openConfirmModal(title, message, okText, cancelText, onOk) {
+      document.getElementById("modal-confirm-title").textContent = title;
+      document.getElementById("modal-confirm-message").textContent = message;
+      document.getElementById("btn-confirm-ok").textContent = okText;
+      document.getElementById("btn-confirm-cancel").textContent = cancelText;
+      state.confirmCallback = onOk;
+      document.getElementById("modal-confirm").classList.remove("hidden");
+    }
+
+    function closeConfirmModal() {
+      document.getElementById("modal-confirm").classList.add("hidden");
+      state.confirmCallback = null;
+    }
+
+    /* =========================================================
+       FINALIZAÇÃO, RESULTADOS E GABARITO
+       ========================================================= */
+    function requestFinishQuiz() {
+      const blankCount = state.sessionQuestions.filter(x => x.selectedPos === null).length;
+      if (blankCount > 0) {
+        const plural = blankCount === 1 ? "questão em branco" : "questões em branco";
+        openConfirmModal(
+          "Finalizar simulado?",
+          `Você ainda tem ${blankCount} ${plural}. Deseja finalizar mesmo assim e ver o gabarito?`,
+          "Finalizar Mesmo Assim",
+          "Voltar e Responder",
+          () => finishQuiz()
+        );
+      } else {
+        finishQuiz();
+      }
+    }
+
+    function finishQuiz() {
+      let correct = 0;
+      let wrong = 0;
+      let blank = 0;
+      const unitStats = {};
+
+      state.sessionQuestions.forEach(item => {
+        const q = item.question;
+        if (!unitStats[q.unit]) {
+          unitStats[q.unit] = { total: 0, correct: 0 };
+        }
+        unitStats[q.unit].total++;
+
+        if (item.selectedPos === null) {
+          blank++;
+          item.status = "blank";
+        } else {
+          const chosenOrigIdx = item.optionOrder[item.selectedPos];
+          if (chosenOrigIdx === q.correctIndex) {
+            correct++;
+            unitStats[q.unit].correct++;
+            item.status = "correct";
+          } else {
+            wrong++;
+            item.status = "wrong";
+          }
+        }
+      });
+
+      const total = state.sessionQuestions.length;
+      const percent = total > 0 ? Math.round((correct / total) * 100) : 0;
+
+      // Salvar última tentativa no localStorage
+      const unitsPresent = Object.keys(unitStats).map(Number).sort((a, b) => a - b);
+      const unitsLabel = unitsPresent.length === 4
+        ? "Todas as unidades"
+        : unitsPresent.map(u => `U${u}`).join(", ");
+      const now = new Date();
+      const dateStr = now.toLocaleDateString("pt-BR") + " " + now.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+
+      try {
+        localStorage.setItem(STORAGE_KEY_LAST, JSON.stringify({
+          correct,
+          total,
+          percent,
+          unitsLabel,
+          dateStr
+        }));
+      } catch (e) {}
+
+      // Preencher resumo
+      document.getElementById("result-percent").textContent = `${percent}%`;
+      document.getElementById("result-fraction").textContent = `${correct} de ${total} acertos`;
+      document.getElementById("stat-correct").textContent = String(correct);
+      document.getElementById("stat-wrong").textContent = String(wrong);
+      document.getElementById("stat-blank").textContent = String(blank);
+
+      // Desempenho por unidade
+      const unitPerfEl = document.getElementById("unit-perf-list");
+      unitPerfEl.innerHTML = "";
+      unitsPresent.forEach(u => {
+        const st = unitStats[u];
+        const uPct = Math.round((st.correct / st.total) * 100);
+        const row = document.createElement("div");
+        row.className = "unit-perf-item";
+        row.innerHTML = `
+          <div class="unit-perf-head">
+            <span>Unidade ${u}</span>
+            <span>${st.correct}/${st.total} (${uPct}%)</span>
+          </div>
+          <div class="unit-bar-track">
+            <div class="unit-bar-fill" style="width:${uPct}%;"></div>
+          </div>
+        `;
+        unitPerfEl.appendChild(row);
+      });
+
+      // Botão "Treinar Apenas as que Errei"
+      const missedCount = wrong + blank;
+      const retryBtn = document.getElementById("btn-retry-wrong");
+      if (missedCount > 0) {
+        retryBtn.classList.remove("hidden");
+        retryBtn.textContent = `Treinar Apenas as que Errei (${missedCount})`;
+      } else {
+        retryBtn.classList.add("hidden");
+      }
+
+      state.reviewFilter = "all";
+      renderReviewFilters();
+      renderReviewList();
+      showView("result-view");
+    }
+
+    function renderReviewFilters() {
+      const allCount = state.sessionQuestions.length;
+      const wrongCount = state.sessionQuestions.filter(x => x.status !== "correct").length;
+      const correctCount = state.sessionQuestions.filter(x => x.status === "correct").length;
+      const alertCount = state.sessionQuestions.filter(x => Boolean(x.question.bankAlert)).length;
+
+      const filters = [
+        { key: "all", label: `Todas (${allCount})` },
+        { key: "wrong", label: `Erradas (${wrongCount})` },
+        { key: "correct", label: `Acertadas (${correctCount})` },
+        { key: "alerts", label: `Alertas de Banca (${alertCount})` }
+      ];
+
+      const bar = document.getElementById("review-filters");
+      bar.innerHTML = "";
+      filters.forEach(f => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "filter-chip" + (state.reviewFilter === f.key ? " active" : "");
+        btn.textContent = f.label;
+        btn.addEventListener("click", () => {
+          state.reviewFilter = f.key;
+          renderReviewFilters();
+          renderReviewList();
+        });
+        bar.appendChild(btn);
+      });
+    }
+
+    function renderReviewList() {
+      const container = document.getElementById("review-list");
+      container.innerHTML = "";
+
+      const filtered = state.sessionQuestions
+        .map((item, idx) => ({ item, idx }))
+        .filter(({ item }) => {
+          if (state.reviewFilter === "wrong") return item.status !== "correct";
+          if (state.reviewFilter === "correct") return item.status === "correct";
+          if (state.reviewFilter === "alerts") return Boolean(item.question.bankAlert);
+          return true;
+        });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="card" style="text-align:center; color:var(--text-muted);">Nenhuma questão encontrada neste filtro.</div>`;
+        return;
+      }
+
+      filtered.forEach(({ item, idx }) => {
+        const q = item.question;
+        const card = document.createElement("article");
+        card.className = "card review-card";
+
+        let statusBadge = `<span class="badge badge-neutral">Em branco</span>`;
+        if (item.status === "correct") statusBadge = `<span class="badge badge-success">✓ Acertou</span>`;
+        if (item.status === "wrong") statusBadge = `<span class="badge badge-danger">✕ Errou</span>`;
+
+        let optionsHtml = "";
+        item.optionOrder.forEach((origIdx, displayPos) => {
+          const isCorrect = origIdx === q.correctIndex;
+          const isSelected = item.selectedPos === displayPos;
+          let cls = "review-opt";
+          let tag = "";
+
+          if (isCorrect) {
+            cls += " is-correct";
+            tag = " (Correta)";
+          } else if (isSelected && !isCorrect) {
+            cls += " is-wrong";
+            tag = " (Sua marcação)";
+          }
+
+          optionsHtml += `
+            <div class="${cls}">
+              <span class="review-opt-letter">${LETTERS[displayPos]})</span>
+              <span>${escapeHtml(q.options[origIdx])}${tag ? ` <strong>${tag}</strong>` : ""}</span>
+            </div>
+          `;
+        });
+
+        const bankAlertHtml = q.bankAlert
+          ? `<div class="bank-alert-box"><strong>⚠️ Alerta de Banca</strong>${escapeHtml(q.bankAlert)}</div>`
+          : "";
+
+        card.innerHTML = `
+          <div class="question-meta-row" style="margin-bottom:0;">
+            <span class="badge">#${idx + 1} • Unidade ${q.unit} • ${escapeHtml(q.source)}</span>
+            ${statusBadge}
+          </div>
+          <div class="statement-content">${formatStatement(q.statement)}</div>
+          <div style="display:flex; flex-direction:column; gap:8px;">${optionsHtml}</div>
+          <div class="explanation-box">
+            <strong>Explicação</strong>
+            ${escapeHtml(q.explanation)}
+          </div>
+          ${bankAlertHtml}
+        `;
+
+        container.appendChild(card);
+      });
+    }
+
+    /* =========================================================
+       EVENT LISTENERS & INICIALIZAÇÃO
+       ========================================================= */
+    function initEvents() {
+      // Tema
+      document.getElementById("theme-toggle-home").addEventListener("click", toggleTheme);
+      document.getElementById("theme-toggle-quiz").addEventListener("click", toggleTheme);
+      document.getElementById("theme-toggle-result").addEventListener("click", toggleTheme);
+
+      // Chips de unidades
+      document.querySelectorAll("#unit-chips .chip").forEach(chip => {
+        chip.addEventListener("click", () => {
+          const u = chip.dataset.unit;
+          if (u === "all") {
+            if (state.selectedUnits.size === 4) {
+              state.selectedUnits.clear();
+            } else {
+              state.selectedUnits = new Set([1, 2, 3, 4]);
+            }
+          } else {
+            const num = Number(u);
+            if (state.selectedUnits.has(num)) {
+              state.selectedUnits.delete(num);
+            } else {
+              state.selectedUnits.add(num);
+            }
+          }
+          updateUnitChipsUI();
+        });
+      });
+
+      // Switches
+      document.getElementById("opt-shuffle-questions").addEventListener("change", e => {
+        state.shuffleQuestions = e.target.checked;
+      });
+      document.getElementById("opt-shuffle-options").addEventListener("change", e => {
+        state.shuffleOptions = e.target.checked;
+      });
+
+      // Iniciar simulado
+      document.getElementById("btn-start-quiz").addEventListener("click", () => {
+        const filtered = QUESTIONS.filter(q => state.selectedUnits.has(q.unit));
+        if (filtered.length === 0) return;
+        startQuizWithQuestions(filtered);
+      });
+
+      // Navegação no quiz
+      document.getElementById("btn-prev").addEventListener("click", () => {
+        if (state.currentIndex > 0) {
+          state.currentIndex--;
+          renderCurrentQuestion();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+      });
+
+      document.getElementById("btn-next").addEventListener("click", () => {
+        if (state.currentIndex < state.sessionQuestions.length - 1) {
+          state.currentIndex++;
+          renderCurrentQuestion();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+      });
+
+      document.getElementById("btn-finish").addEventListener("click", requestFinishQuiz);
+
+      document.getElementById("btn-quit-quiz").addEventListener("click", () => {
+        const hasAnswers = state.sessionQuestions.some(x => x.selectedPos !== null);
+        if (hasAnswers) {
+          openConfirmModal(
+            "Sair do simulado?",
+            "Seu progresso nesta tentativa será perdido. Deseja voltar à tela inicial?",
+            "Sair",
+            "Continuar Simulado",
+            () => {
+              renderLastAttempt();
+              showView("home-view");
+            }
+          );
+        } else {
+          renderLastAttempt();
+          showView("home-view");
+        }
+      });
+
+      // Modal Mapa
+      document.getElementById("btn-open-map").addEventListener("click", openMapModal);
+      document.getElementById("btn-close-map").addEventListener("click", closeMapModal);
+      document.getElementById("modal-map").addEventListener("click", e => {
+        if (e.target.id === "modal-map") closeMapModal();
+      });
+
+      // Modal Confirmação
+      document.getElementById("btn-confirm-cancel").addEventListener("click", closeConfirmModal);
+      document.getElementById("btn-confirm-ok").addEventListener("click", () => {
+        const cb = state.confirmCallback;
+        closeConfirmModal();
+        if (typeof cb === "function") cb();
+      });
+      document.getElementById("modal-confirm").addEventListener("click", e => {
+        if (e.target.id === "modal-confirm") closeConfirmModal();
+      });
+
+      // Ações na tela de resultado
+      document.getElementById("btn-retry-wrong").addEventListener("click", () => {
+        const missed = state.sessionQuestions
+          .filter(x => x.status !== "correct")
+          .map(x => x.question);
+        if (missed.length > 0) {
+          startQuizWithQuestions(missed);
+        }
+      });
+
+      document.getElementById("btn-back-home").addEventListener("click", () => {
+        renderLastAttempt();
+        showView("home-view");
+      });
+    }
+
+    // Boot
+    window.addEventListener("DOMContentLoaded", () => {
+      initTheme();
+      initEvents();
+      updateUnitChipsUI();
+      renderLastAttempt();
+    });
+  </script>
+</body>
+</html>
